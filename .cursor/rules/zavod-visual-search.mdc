@@ -15,4 +15,4 @@ alwaysApply: true
 4. Ложные друзья — в skill `zavod-visual-search` / `false-friends.md`; новый провал из продакшена → в общий список.
 5. **Никакого автозапуска рендера** (`zavod-no-auto-render`). Патч логики — да (по задаче); прогон — только после «да» Димы.
 
-Маркеры: `ODDS_MAIN_FRAMES_V1`, `ODDS_CACHE_SEED_V1`, `ODDS_TARTARIA_MAP_NAMED_V2`, `ODDS_VISUAL_LLM_PLAN_V1`, `ODDS_LONG_OR_CACHE_V1`.
+Эталон: History Short+Long. Маркеры: `ZAVOD_HISTORY_ENTITY_LEXICON_V2`, `ODDS_MAIN_FRAMES_V1`, `ODDS_CACHE_SEED_V1`, `ODDS_TARTARIA_MAP_NAMED_V2`, `ODDS_VISUAL_LLM_PLAN_V1`, `ODDS_LONG_OR_CACHE_V1`.

@@ -1,28 +1,29 @@
 ---
 name: zavod-visual-search
 description: >-
-  Весь завод: правильный поиск медиа из сценария для всех short/long. Тип кадра
-  по контексту, именные якоря, кэш переводов, LLM-планёр (OpenRouter/Gemini/DeepSeek),
-  false-friends. Use when editing Сцены, Asset Resolve, верификатор, Клипы,
-  History/Odds/Правда/Отношения, или когда картинки «левые» / без карт / омонимы.
+  Весь завод: правильный поиск медиа из сценария для всех short/long. Эталон —
+  History (именованные места/события/люди). Тип кадра, лексикон сущностей,
+  кэш переводов, LLM-планёр, false-friends. Use when editing Сцены, Asset Resolve,
+  верификатор, Клипы, History/Odds/Правда/Отношения, или когда картинки «левые».
 ---
 
 # Завод — поиск медиа из сценария (до конца)
 
-## Принцип
+## Эталон = History
 
-Не точечный if на одну тему. **Общий контур** на весь завод:
+History Short (`t3ZzwZgiyYcF5SCh`) + History Long (`qqKll9yYAQ6kY6i2`) — **золотой контур**.
+В сценарии есть чёткие имена, места, события → из них строим EN-запросы.
+Любой другой ворк с видеорядом копирует этот контур, не invent свой.
 
 ```
-сценарий → тип кадра (map/battle/artifact/…) → именные EN-запросы
-         → лист «Кэш переводов» (RU→EN)
-         → Asset Resolve / стоки
+сценарий → NER/лексикон имён+мест+событий → тип кадра
+         → LLM-планёр (OpenRouter/Gemini/DeepSeek) если дырка
+         → «Кэш переводов» (RU→EN)
+         → Asset Resolve / сток
          → Клипы + Верификатор (reject off-topic / fake titles)
 ```
 
-Охват: History Short+Long, Правда, Отношения, EN, любой новый канал с видеорядом.
-
-## Тип кадра по контексту (обязательно)
+## Тип кадра по контексту
 
 | В сценарии про… | Тип кадра | Пример query |
 |---|---|---|
@@ -34,38 +35,38 @@ description: >-
 
 Голый омоним (`atlantis`, `tartaria`, `historical map`) — **запрещён**.
 
-## LLM-планёр (`ODDS_VISUAL_LLM_PLAN_V1`)
+## Маркеры live
 
-Если эвристик мало — **OpenRouter** (Gemini/DeepSeek/free) в Asset Resolve / Сцены:
+| Маркер | Где |
+|---|---|
+| `ZAVOD_HISTORY_ENTITY_LEXICON_V2` | `enPlaceQueries` + `Сцены` MAIN_FRAMES (+ Правда/Отношения stock) |
+| `ODDS_MAIN_FRAMES_V1` | Сцены |
+| `ODDS_TARTARIA_MAP_NAMED_V2` | Сцены / AR / Клипы / Верификатор |
+| `ODDS_CACHE_SEED_V1` | Asset Resolve Short+Long |
+| `ODDS_VISUAL_LLM_PLAN_V1` | Asset Resolve Short+Long |
+| `ODDS_BRAIN_VISUAL_USE_V1` | Сцены (visual_* из мозга) |
+| `ODDS_LONG_OR_CACHE_V1` | History Long AR |
 
-- вход: tema + script (RU);
-- выход JSON: `[{ "query", "must", "ban", "visual_type", "is_main", "why" }]` (3–4 шт);
-- эти query имеют приоритет над generic section keywords;
-- ответы писать в «Кэш переводов» где уместно.
+## Порт в другие ворки
 
-Мозг шорта уже может отдать `visual_query_hero` / `visual_beats` — **использовать**, если не пусто; иначе LLM-планёр.
-
-## Цепочка правок
-
-1. Промпт мозга — просить visual_* не пустыми.  
-2. Сцены — main_frames + тип кадра.  
-3. Asset Resolve — cache seed + LLM plan + score/ban.  
-4. Клипы + Верификатор — reject fake titles (`historical map historical map`).  
-5. **Long = Short** по смыслу (не оставлять Long дырявым).
+1. **History Long** = паритет Short (уже).
+2. **Правда / Отношения** — mood-Pexels: если в теме/тексте есть известная сущность → `visual_stock_query` вместо generic silhouette.
+3. Новый канал с картинками — копировать History AR/Сцены/Клипы/Верификатор, не писать с нуля.
+4. Новый провал в проде → строка в `false-friends.md` + ban в Short **и** Long.
 
 ## Автозапуск
 
-См. `zavod-no-auto-render`: патч логики ок по задаче; **рендер только после «да» Димы**.
+`zavod-no-auto-render`: патч логики ок; **рендер только после «да» Димы**.
 
-## Английский тост внизу n8n
+## Английский тост n8n
 
-`Node execution failed` + текст про `N8N_RUNNERS_MAX_OLD_SPACE_SIZE` = task-runner (часто Asset Resolve) упал по памяти/дисконнекту, не «ошибка перевода». Не ретраить пачкой без «да».
+`Node execution failed` + `N8N_RUNNERS_MAX_OLD_SPACE_SIZE` = task-runner OOM (часто Asset Resolve), не ошибка языка ролика.
 
 ## Definition of done
 
-- [x] Short и Long: LLM-планёр + main_frames + Tartaria named maps + brain visual_*  
-- [x] Правило + skill на весь завод (`alwaysApply`)  
-- [ ] Прогон с «да» Димы: кэш заполняется, кадры = тип из сценария  
-- [x] Верификатор режет fake title / off-topic  
+- [x] History Short+Long: лексикон + LLM + cache seed + Tartaria named + verify  
+- [x] Правда/Отношения: entity → `visual_stock_query`  
+- [x] Правило + skill alwaysApply  
+- [ ] Прогон с «да» Димы: кэш + именные кадры на тестовом History шорте  
 
 Справочник: [false-friends.md](false-friends.md).

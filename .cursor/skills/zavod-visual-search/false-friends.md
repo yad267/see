@@ -16,10 +16,12 @@
 
 ## Маркеры кода (live)
 
+- `ZAVOD_HISTORY_ENTITY_LEXICON_V2` — расширенный NER мест/событий/имён (эталон History → порт)
 - `ODDS_ATLANTIS_HOTEL_BAN_V1`
 - `ODDS_ATLANTIS_EN_QUERY_V1` / `ODDS_ATLANTIS_QUERY_FORCE_V1`
 - `ODDS_FALLBACK_ENTITY_DEDUP_V1`
 - `ODDS_ENTITY_DEDUP_V1`
+- `ODDS_TARTARIA_MAP_NAMED_V2`
 
 ## Как добавлять новый кейс
 
