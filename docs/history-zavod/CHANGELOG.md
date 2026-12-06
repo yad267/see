@@ -2,6 +2,7 @@
 
 ## 2026-12-06 (Europe/Dublin)
 
+- Кнопка TG **Очередь** → монитор 16 (YT+TikTok покрытие); см. `ops/CHANNEL-QUEUE-BTN.md`.
 - Канон-папка `docs/history-zavod/` + rule `zavod-history-canon` + canvas-схема.
 - Визуал: lexicon V2, LLM plan, cache seed, tartaria named — Short **и** Long.
 - Склад: +200 уникальных тем в Short History; дубли сида → `дубль-seed`.
