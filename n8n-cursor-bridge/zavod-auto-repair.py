@@ -247,6 +247,48 @@ def summarize_child(eid: str) -> dict:
     }
 
 
+def tema_key(tema: str | None) -> str:
+    return re.sub(r"\s+", " ", str(tema or "").strip().lower())[:120]
+
+
+def recent_success_same_tema(tema: str | None, within_sec: int = 7200) -> dict | None:
+    """Block retry storms: if same tema already delivered OK recently, skip."""
+    key = tema_key(tema)
+    if not key:
+        return None
+    try:
+        items = (api("GET", f"/api/v1/executions?workflowId={SHORT_ID}&limit=15").get("data") or [])
+    except Exception:
+        return None
+    now = time.time()
+    for x in items:
+        if x.get("status") != "success":
+            continue
+        # cheap: check startedAt window; tema from detail only if needed
+        started = x.get("startedAt") or ""
+        try:
+            from datetime import datetime
+
+            ts = datetime.fromisoformat(started.replace("Z", "+00:00")).timestamp()
+        except Exception:
+            continue
+        if now - ts > within_sec:
+            continue
+        try:
+            d = exec_detail(str(x["id"]))
+        except Exception:
+            continue
+        if tema_key(d.get("tema")) == key and d.get("status") == "success":
+            # confirm TG/Drive via summarize
+            try:
+                s = summarize_child(str(x["id"]))
+                if s.get("tg_ready") or s.get("drive_link"):
+                    return {"id": str(x["id"]), "drive_link": s.get("drive_link"), "tema": d.get("tema")}
+            except Exception:
+                return {"id": str(x["id"]), "tema": d.get("tema")}
+    return None
+
+
 def repair_one(eid: str, do_retry: bool = True) -> dict:
     st = load_json(REPAIR_PATH, {"done": {}})
     prev = (st.get("done") or {}).get(str(eid))
@@ -270,6 +312,22 @@ def repair_one(eid: str, do_retry: bool = True) -> dict:
         "actions": actions,
         "child": None,
     }
+    # ODDS_REPAIR_TEMA_DEDUP_V1 — не плодить 4 одинаковых шорта
+    same = recent_success_same_tema(detail.get("tema"))
+    if same:
+        actions.append({"skip_same_tema_success": same})
+        result["ok"] = True
+        result["skipped"] = True
+        result["reason"] = "same tema already OK — no retry"
+        st.setdefault("done", {})[str(eid)] = {
+            "ts": int(time.time()),
+            "playbook": playbook,
+            "ok": True,
+            "attempts": max(attempts, 2),
+            "skipped_tema_dedup": same.get("id"),
+        }
+        save_json(REPAIR_PATH, st)
+        return result
 
     if playbook == "brain_json_parse":
         chk = ensure_brain_v2()
