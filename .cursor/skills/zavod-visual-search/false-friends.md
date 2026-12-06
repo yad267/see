@@ -13,6 +13,8 @@
 | longyou / лунъю | rome, colosseum, vatican, baalbek (чужой сайт) | Longyou grottoes Zhejiang China caves |
 | baalbek | gobekli, angkor, pumapunku (чужой мегалит) | Baalbek trilithon Temple of Jupiter |
 | borodino / 1812 | random modern moscow tourism | Napoleon Borodino 1812 historical painting |
+| battle density / battlefield (голый) | `Battlefield Farm` (geograph), farmhouse, Almansa reenactment, redcoat/musket | именной: `Siege of Jerusalem 1099 … manuscript` / `… historical painting` — **не** slug топика `battle_density` в query |
+| крестоносцы / Иерусалим 1099 | modern farm, Almansa Spain costumes, 18th-c redcoats | `Siege of Jerusalem 1099 crusaders medieval manuscript miniature` |
 
 ## Маркеры кода (live)
 
@@ -22,6 +24,7 @@
 - `ODDS_FALLBACK_ENTITY_DEDUP_V1`
 - `ODDS_ENTITY_DEDUP_V1`
 - `ODDS_TARTARIA_MAP_NAMED_V2`
+- `ZAVOD_BATTLEFIELD_FARM_BAN_V1` — ban farm/Almansa; slug `battle_density` ≠ search query
 
 ## Как добавлять новый кейс
 

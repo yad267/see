@@ -9,3 +9,4 @@
 - Запрет авторендера зафиксирован после 4× Тартария.
 - Починен Верификатор (`try` внутри Object.assign) на exec 74814.
 - Сидер/дедуп/verify `zzz-TMP-*` — разовые; **удалены** 2026-12-06 по ОК Димы (темы уже в Short History).
+- `#74838` крестоносцы 1099: query `battle density`/`battlefield` → Pexels Almansa + Wikimedia **Battlefield Farm**. Маркер `ZAVOD_BATTLEFIELD_FARM_BAN_V1` в Short+Long (Сцены/AR/Клипы/Верификатор). Рендер не запускала.
