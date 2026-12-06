@@ -290,20 +290,28 @@ def main() -> None:
                 events.append({"type": "finished", **result})
                 reported[f"{eid}:done"] = int(time.time())
                 watched.pop(eid, None)
-                # enqueue FAIL for auto-repair (Marina playbooks)
+                # enqueue FAIL for auto-repair (skip if already repaired / max attempts)
                 if result.get("phase") == "fail":
                     try:
-                        q = {"ids": []}
-                        if QUEUE_PATH.is_file():
-                            q = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
-                        ids = list(q.get("ids") or [])
-                        if eid not in ids:
-                            ids.append(eid)
-                        QUEUE_PATH.write_text(
-                            json.dumps({"ids": ids}, ensure_ascii=False, indent=2),
-                            encoding="utf-8",
-                        )
-                        events.append({"type": "queued_repair", "id": eid, "playbook_hint": result.get("reason")})
+                        repair_done = {}
+                        rp = ROOT / ".zavod-auto-repair-state.json"
+                        if rp.is_file():
+                            repair_done = (json.loads(rp.read_text(encoding="utf-8")).get("done") or {})
+                        prev = repair_done.get(eid) or {}
+                        if int(prev.get("attempts") or 0) >= 2 or prev.get("ok"):
+                            pass  # already handled
+                        else:
+                            q = {"ids": []}
+                            if QUEUE_PATH.is_file():
+                                q = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
+                            ids = list(q.get("ids") or [])
+                            if eid not in ids:
+                                ids.append(eid)
+                            QUEUE_PATH.write_text(
+                                json.dumps({"ids": ids}, ensure_ascii=False, indent=2),
+                                encoding="utf-8",
+                            )
+                            events.append({"type": "queued_repair", "id": eid, "playbook_hint": result.get("reason")})
                     except Exception:
                         pass
 
