@@ -1,84 +1,71 @@
 ---
 name: zavod-visual-search
 description: >-
-  Грамотный поиск картинок/видеоряда для всех шортов и лонгов завода: запросы
-  и баны должны означать то же, что слова/фразы в сценарии, без ложных друзей
-  (Atlantis→отель Dubai и т.п.). Use when editing Asset Resolve, Сцены из
-  сценария, Pexels/stock queries, верификатор, Клипы после Drive, промпты мозга,
-  J2V layout, History/Odds/Правда/Отношения/EN short or long, or when user
-  mentions картинки, видеоряд, b-roll, поиск фото, визуал шорта/лонга.
+  Весь завод: правильный поиск медиа из сценария для всех short/long. Тип кадра
+  по контексту, именные якоря, кэш переводов, LLM-планёр (OpenRouter/Gemini/DeepSeek),
+  false-friends. Use when editing Сцены, Asset Resolve, верификатор, Клипы,
+  History/Odds/Правда/Отношения, или когда картинки «левые» / без карт / омонимы.
 ---
 
-# Завод — поиск картинок = смысл сценария
+# Завод — поиск медиа из сценария (до конца)
 
-## Жёсткий принцип (все шорты и все лонги)
+## Принцип
 
-Нужно не точечно чинить один кейс (типа «Атлантида»), а **весь контур поиска**:
+Не точечный if на одну тему. **Общий контур** на весь завод:
 
-- слова и фразы из сценария / темы / хука → запросы к стокам;
-- запрос должен означать **то же**, что эти слова в контексте ролика;
-- картинка обязана соответствовать **сюжету сцены**, не омониму и не бренду.
+```
+сценарий → тип кадра (map/battle/artifact/…) → именные EN-запросы
+         → лист «Кэш переводов» (RU→EN)
+         → Asset Resolve / стоки
+         → Клипы + Верификатор (reject off-topic / fake titles)
+```
 
-Охват: **все** short и long завода (History/Odds, Правда, Отношения, EN Installers, EOS-уроки с видеорядом — всё, где есть stock/Pexels/Asset Resolve/сцены).
+Охват: History Short+Long, Правда, Отношения, EN, любой новый канал с видеорядом.
 
-Правка «только в одном сценарии / одном if (topic===…)» — **недостаточна**, если общий промпт/пайплайн всё ещё может выдать голый омоним.
+## Тип кадра по контексту (обязательно)
 
-## Что править вместе (чеклист)
-
-При любой правке визуала проходить цепочку, не один узел:
-
-1. **Промпт мозга / сценарист** — якоря сюжета явные (имена, место, эпоха, объект).
-2. **Сцены из сценария** — `query` / `must` / `ban` / topic pack; не оставлять голое одно слово-омоним.
-3. **Asset Resolve** (и аналоги) — scoring + hard ban ложных друзей; EN-запросы по смыслу.
-4. **Клипы после Drive** — ban по `origin_title`.
-5. **Верификатор картинок** — GLOBAL_BAN / plot anchors.
-6. **Long и Short** — одна логика смысла; long не оставлять «дырявым».
-
-Без явного «да» Димы — live n8n не ломать; патч готовить в ноды/JSON по правилам завода.
-
-## Правило запроса
-
-| Плохо | Хорошо |
-|---|---|
-| `atlantis` | `Atlantis Plato Critias ancient map sunken island documentary` |
-| `damascus` | `Damascus steel wootz blade pattern close up` |
-| `bessemer` | `Bessemer converter furnace steel process historical` |
-| одно слово-бренд/топоним | объект + эпоха + тип кадра (map / ruins / painting / artifact) |
-
-Минимум для спорного термина: **3+ смысловых токена** (сущность + контекст сценария + тип визуала).
-
-## Ложные друзья (обязательный ban / −score)
-
-Типовые провалы стоков — резать в ban/score/верификаторе **системно**, не разово:
-
-| Слово в сценарии | НЕ брать | Брать |
+| В сценарии про… | Тип кадра | Пример query |
 |---|---|---|
-| Атлантида / Atlantis | Dubai hotel, Atlantis The Palm, Jumeirah, UAE resort | Plato, Critias, ancient map, sunken ruins |
-| Damascus | skyline города, панорама | damascus **steel**, wootz, blade |
-| Bessemer | город/улица | converter, furnace, steel process |
-| Han | K-pop / idol / selfie | Han dynasty sword / jian |
-| Pyramid / Giza | случайный «egypt tourism» без темы | Great Pyramid / Giza / period match |
-| Map | email-map GIF, modern UI map без сюжета | historical cartography / atlas / parchment |
+| карты / Тартария / атлас | historical **map** only | `Carte de la Grande Tartarie Delisle` |
+| битва / поле | painting / battlefield map | `Kulikovo Field 1380 battle painting` |
+| клинок / сталь | artifact close-up | `Damascus steel wootz blade pattern` |
+| храм / мегалит | named site photo | `Baalbek trilithon Temple of Jupiter` |
+| Атлантида | ancient map / Plato — **не** Dubai hotel | `Atlantis Plato Critias ancient map` |
 
-Новый ложный друг из продакшена → добавить в **общий** ban/lexicon short+long, не только в один topic-if.
+Голый омоним (`atlantis`, `tartaria`, `historical map`) — **запрещён**.
 
-## Дедуп тем (рядом с визуалом)
+## LLM-планёр (`ODDS_VISUAL_LLM_PLAN_V1`)
 
-Повтор одной сущности подряд (Атлантида×2) — тоже заводской баг:
+Если эвристик мало — **OpenRouter** (Gemini/DeepSeek/free) в Asset Resolve / Сцены:
 
-- entity cooldown на **таблицу и FALLBACKS**;
-- Mark Done пишет `recentOddsEntities` / аналоги;
-- дубли в списках FALLBACKS недопустимы.
+- вход: tema + script (RU);
+- выход JSON: `[{ "query", "must", "ban", "visual_type", "is_main", "why" }]` (3–4 шт);
+- эти query имеют приоритет над generic section keywords;
+- ответы писать в «Кэш переводов» где уместно.
+
+Мозг шорта уже может отдать `visual_query_hero` / `visual_beats` — **использовать**, если не пусто; иначе LLM-планёр.
+
+## Цепочка правок
+
+1. Промпт мозга — просить visual_* не пустыми.  
+2. Сцены — main_frames + тип кадра.  
+3. Asset Resolve — cache seed + LLM plan + score/ban.  
+4. Клипы + Верификатор — reject fake titles (`historical map historical map`).  
+5. **Long = Short** по смыслу (не оставлять Long дырявым).
+
+## Автозапуск
+
+См. `zavod-no-auto-render`: патч логики ок по задаче; **рендер только после «да» Димы**.
+
+## Английский тост внизу n8n
+
+`Node execution failed` + текст про `N8N_RUNNERS_MAX_OLD_SPACE_SIZE` = task-runner (часто Asset Resolve) упал по памяти/дисконнекту, не «ошибка перевода». Не ретраить пачкой без «да».
 
 ## Definition of done
 
-- [ ] Short **и** Long (если у канала есть оба) получили ту же смысловую логику
-- [ ] Запрос не сводится к голому омониму
-- [ ] Ban/score режет известные ложные друзья
-- [ ] Верификатор не пропускает явный off-topic `origin_title`
-- [ ] Промпт/сцены/resolve согласованы, а не «починили только Asset Resolve»
+- [x] Short и Long: LLM-планёр + main_frames + Tartaria named maps + brain visual_*  
+- [x] Правило + skill на весь завод (`alwaysApply`)  
+- [ ] Прогон с «да» Димы: кэш заполняется, кадры = тип из сценария  
+- [x] Верификатор режет fake title / off-topic  
 
-## См. также
-
-- Примеры и маркеры патчей: [false-friends.md](false-friends.md)
-- Odds Atlantis hotel: `see/notes/2026-12-06-odds-atlantis-dedup-hotel-ban.md`
+Справочник: [false-friends.md](false-friends.md).

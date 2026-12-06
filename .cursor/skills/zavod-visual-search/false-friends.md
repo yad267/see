@@ -7,6 +7,7 @@
 | Триггер | Ban / reject в title|url | Предпочтительный query |
 |---|---|---|---|
 | atlantis, атлантид, платон | dubai, jumeirah, palm jumeirah, atlantis the palm, atlantis hotel, aquaventure, uae resort | Atlantis Plato Critias Timaeus ancient map sunken island |
+| тартари, tartar, карты Тартарии | generic «historical map», Wellcome без tartar/delisle в title, desert/empire stock | Delisle Grande Tartarie, Homann, Magni Chami Imperium, Tabula (`ODDS_TARTARIA_MAP_NAMED_V2`) |
 | damascus (сталь) | damascus syria skyline, city panorama | Damascus steel wootz blade pattern |
 | bessemer | bessemer city street | Bessemer converter furnace process |
 | longyou / лунъю | rome, colosseum, vatican, baalbek (чужой сайт) | Longyou grottoes Zhejiang China caves |
