@@ -289,7 +289,7 @@ def recent_success_same_tema(tema: str | None, within_sec: int = 7200) -> dict |
     return None
 
 
-def repair_one(eid: str, do_retry: bool = True) -> dict:
+def repair_one(eid: str, do_retry: bool = False) -> dict:
     st = load_json(REPAIR_PATH, {"done": {}})
     prev = (st.get("done") or {}).get(str(eid))
     # allow second attempt for oom once
@@ -348,9 +348,20 @@ def repair_one(eid: str, do_retry: bool = True) -> dict:
         if not do_retry:
             return result
 
+    # ZAVOD_NO_AUTO_RENDER_V1 — Дима запретил самостоятельный рендер
     if not do_retry:
         result["ok"] = True
         result["actions"] = actions
+        result["need_agent"] = result.get("need_agent") or "патч/диагноз без рендера (нужно явное «да» Димы на ретрай)"
+        result["no_auto_render"] = True
+        st.setdefault("done", {})[str(eid)] = {
+            "ts": int(time.time()),
+            "playbook": playbook,
+            "ok": True,
+            "attempts": attempts,
+            "no_render": True,
+        }
+        save_json(REPAIR_PATH, st)
         return result
 
     before = max_short_exec_id()
@@ -419,7 +430,7 @@ def main() -> None:
         print(json.dumps({"ok": True, "quiet": True, "repairs": [], "hint": "очередь пуста"}, ensure_ascii=False, indent=2))
         return
 
-    repairs = [repair_one(eid, do_retry=not args.no_retry) for eid in ids]
+    repairs = [repair_one(eid, do_retry=bool(args.force_retry) and not args.no_retry) for eid in ids]
     q = load_json(QUEUE_PATH, {"ids": []})
     done = {r["id"] for r in repairs}
     q["ids"] = [i for i in (q.get("ids") or []) if i not in done]

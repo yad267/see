@@ -10,11 +10,11 @@
 
 1. `zavod-run-monitor.py` — видит старт Short/Long → следит → FAIL/OK  
 2. При FAIL — кладёт exec id в `.zavod-repair-queue.json`  
-3. Тик будит Марину → `zavod-auto-repair.py --drain`  
-4. Playbook: патч (если нужен) + `POST /executions/{id}/retry` с `loadWorkflow:true`  
-5. Отчёт Диме: что починила / child exec / Drive или снова FAIL  
+3. Тик будит Марину → `zavod-auto-repair.py --drain` (**только диагноз/патч, без рендера**)  
+4. Playbook: патч кода при необходимости. **Рендер/retry ЗАПРЕЩЁН** без явного «да» Димы (`--force-retry` только тогда).  
+5. Отчёт Диме: что сломалось / что поправила в коде / ждать его запуска  
 
-Запуски ретрая идут **из чата завода** (не внешний cron-webhook).
+`ZAVOD_NO_AUTO_RENDER_V1` — самостоятельный рендер шортов/лонгов агентом запрещён.
 
 ## Playbooks
 
