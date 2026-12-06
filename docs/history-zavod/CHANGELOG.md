@@ -1,0 +1,10 @@
+# Changelog History-канон
+
+## 2026-12-06 (Europe/Dublin)
+
+- Канон-папка `docs/history-zavod/` + rule `zavod-history-canon` + canvas-схема.
+- Визуал: lexicon V2, LLM plan, cache seed, tartaria named — Short **и** Long.
+- Склад: +200 уникальных тем в Short History; дубли сида → `дубль-seed`.
+- Запрет авторендера зафиксирован после 4× Тартария.
+- Починен Верификатор (`try` внутри Object.assign) на exec 74814.
+- Сидер/дедуп/verify: воркфлоу `zzz-TMP-*` выключены (удалять только с «да»).
