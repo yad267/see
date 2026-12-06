@@ -13,6 +13,7 @@
 | Дима говорит | Куда класть результат |
 |---|---|
 | правило кадров / Тартария / false-friend | `visual/` + skill `zavod-visual-search` |
+| закон канала / банк / ключи API | `visual/CHANNEL-MEDIA-POLICY.md`, `visual/API-KEYS-REGISTER.md` |
 | склад тем / дубли / 200 тем | `warehouse/` |
 | не запускай сама / монитор | `ops/` |
 | новый ID ворка / папки Drive | `ids/IDS.md` |

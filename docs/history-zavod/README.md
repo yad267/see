@@ -17,6 +17,8 @@ docs/history-zavod/
 │   └── STATUSES.md           ← статусы строк
 ├── visual/
 │   ├── MEDIA-SEARCH.md       ← сценарий → кадры (эталон)
+│   ├── CHANNEL-MEDIA-POLICY.md ← закон канала (ответы Димы)
+│   ├── API-KEYS-REGISTER.md  ← что регистрировать / ключи
 │   └── TARTARIA.md           ← карты только именные
 ├── ops/
 │   ├── NO-AUTO-RENDER.md     ← рендер только после «да»

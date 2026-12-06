@@ -17,6 +17,13 @@
 
 Одинаковый смысл контура. Дырка только в Long = баг.
 
+## Политика канала
+
+Канон решений Димы (весь Odds/History): `CHANNEL-MEDIA-POLICY.md`.  
+Ключи/регистрации: `API-KEYS-REGISTER.md`.
+
+Живой медиа-контур = ноды **Asset Resolve / Клипы / Верификатор** в Short+Long (отдельного prefetch-ворка пока нет: `firstShip: spec_only`).
+
 ## Скилл
 
 Полная процедура: `.cursor/skills/zavod-visual-search/` (+ `false-friends.md`).
