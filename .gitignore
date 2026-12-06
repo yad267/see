@@ -1,0 +1,10 @@
+
+# marina bot secrets
+marina_d_bot/.env
+marina_d_bot/state.json
+marina_d_bot/logs/
+marina_d_bot/inbox/
+marina_d_bot/outbox/
+
+# zavod run monitor local state
+n8n-cursor-bridge/.zavod-run-monitor-state.json
