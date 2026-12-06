@@ -409,6 +409,7 @@ def main() -> None:
     ap.add_argument("--exec", dest="exec_id")
     ap.add_argument("--enqueue")
     ap.add_argument("--no-retry", action="store_true")
+    ap.add_argument("--force-retry", action="store_true", help="only with explicit Dima OK")
     ap.add_argument("--drain", action="store_true", help="repair all queued ids")
     args = ap.parse_args()
 
