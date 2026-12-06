@@ -8,3 +8,6 @@ marina_d_bot/outbox/
 
 # zavod run monitor local state
 n8n-cursor-bridge/.zavod-run-monitor-state.json
+
+n8n-cursor-bridge/.zavod-auto-repair-state.json
+n8n-cursor-bridge/.zavod-repair-queue.json

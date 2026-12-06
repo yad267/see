@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 STATE_PATH = ROOT / ".zavod-run-monitor-state.json"
+QUEUE_PATH = ROOT / ".zavod-repair-queue.json"
 ENV_CANDIDATES = [
     Path.home() / "Downloads/Kolya-Agent/.env",
     Path.home() / "see/n8n-cursor-bridge/.env",
@@ -289,6 +290,22 @@ def main() -> None:
                 events.append({"type": "finished", **result})
                 reported[f"{eid}:done"] = int(time.time())
                 watched.pop(eid, None)
+                # enqueue FAIL for auto-repair (Marina playbooks)
+                if result.get("phase") == "fail":
+                    try:
+                        q = {"ids": []}
+                        if QUEUE_PATH.is_file():
+                            q = json.loads(QUEUE_PATH.read_text(encoding="utf-8"))
+                        ids = list(q.get("ids") or [])
+                        if eid not in ids:
+                            ids.append(eid)
+                        QUEUE_PATH.write_text(
+                            json.dumps({"ids": ids}, ensure_ascii=False, indent=2),
+                            encoding="utf-8",
+                        )
+                        events.append({"type": "queued_repair", "id": eid, "playbook_hint": result.get("reason")})
+                    except Exception:
+                        pass
 
     # also: brand-new running not yet in watched handled above
     # prune reported keys older than 7d

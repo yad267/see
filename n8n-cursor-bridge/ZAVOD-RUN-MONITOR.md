@@ -16,8 +16,16 @@
 Таймер `zavod-run-watch` (~2 мин) будит агента с промптом:
 
 ```
-ZAVOD_RUN_MONITOR_TICK: выполни `python3 /Users/kolya/see/n8n-cursor-bridge/zavod-run-monitor.py` (env из ~/Downloads/Kolya-Agent/.env). По JSON: если quiet и нет active — один короткий «тихо» себе, Диме не писать. Если events/active — по-русски Диме: что стартовало / ещё бежит / ок (Drive link) / FAIL (причина). Не трогай live n8n без явного «да».
+ZAVOD_RUN_MONITOR_TICK:
+1) set -a; source ~/Downloads/Kolya-Agent/.env; set +a
+2) python3 .../zavod-run-monitor.py
+3) если в JSON есть queued_repair / phase=fail — сразу python3 .../zavod-auto-repair.py --drain
+4) quiet+нет repairs → Диме молчать («тихо»)
+5) иначе по-русски: старт / бежит / готово (Drive) / FAIL + что автопочинка сделала (child id)
+Не создавай PR. Live-патчи только по playbook auto-repair.
 ```
+
+См. также `ZAVOD-AUTO-REPAIR.md`.
 
 ## Воркеры
 
