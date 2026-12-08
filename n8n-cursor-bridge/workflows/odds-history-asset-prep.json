@@ -1,0 +1,347 @@
+{
+  "name": "Odds History — Asset Prep (лист→Drive)",
+  "nodes": [
+    {
+      "id": "b57b291d-c9e8-44c7-9264-cf0eb695aea0",
+      "name": "Вручную",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2aa2baee-24ca-4f42-acfa-10fdb7a87551",
+      "name": "Get Quotes Short History",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "AKTC3anfDqVEHBle",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "1SEwFoB90DK0EuAfVKAnihazk5732GWMg7EzO58pRxps",
+          "mode": "list",
+          "cachedResultName": "Second_Brain_PRO",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SEwFoB90DK0EuAfVKAnihazk5732GWMg7EzO58pRxps/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2014413669,
+          "mode": "list",
+          "cachedResultName": "Short History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1SEwFoB90DK0EuAfVKAnihazk5732GWMg7EzO58pRxps/edit#gid=2014413669"
+        },
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRange"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "2153aadd-c21a-408f-8eff-b26c3f8b6695",
+      "name": "Поиск картинок по темам",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// ZAVOD_ASSET_PREP_V1 — лист Short History → EN-запросы → Commons/Openverse/Wiki/LOC\n// Гугл CSE опционально: если заданы GOOGLE_CSE_KEY + GOOGLE_CSE_CX\nconst UA = 'OddsHistoryBot/1.0 (n8n; Asset Prep; +https://n8n.yad26ai.uk)';\nconst BATCH_TOPICS = 20;\nconst PER_TOPIC = 8;\nconst STATUS_OK = new Set(['новая', 'в работе', 'сценарий готов', 'fail', 'ошибка', 'error']);\nconst STATUS_SKIP = /дубль-seed|отложено|готово|готово к публикации|залито|архив/i;\n\nconst sd = $getWorkflowStaticData('global');\nif (!sd.prepped) sd.prepped = {};\nconst now = Date.now();\nconst WEEK = 7 * 24 * 3600 * 1000;\n\nfunction asArr(x){ return Array.isArray(x) ? x : []; }\nfunction slug(s){\n  return String(s||'tema').toLowerCase()\n    .replace(/[^\\p{L}\\p{N}]+/gu, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, 40) || 'tema';\n}\n\nasync function http(url, qs) {\n  return this.helpers.httpRequest({\n    method: 'GET', url, qs, headers: { 'User-Agent': UA, Accept: 'application/json' },\n    timeout: 25000, json: true,\n  });\n}\n\nasync function searchCommons(q, limit) {\n  try {\n    const data = await http.call(this, 'https://commons.wikimedia.org/w/api.php', {\n      action:'query', format:'json', generator:'search',\n      gsrsearch: String(q) + ' filetype:bitmap|drawing',\n      gsrlimit: limit || 10, gsrnamespace:6, prop:'imageinfo',\n      iiprop:'url|mime|size', iiurlwidth:1280, origin:'*',\n    });\n    const out = [];\n    for (const p of Object.values((data && data.query && data.query.pages) || {})) {\n      const ii = (p.imageinfo && p.imageinfo[0]) || {};\n      const src = ii.thumburl || ii.url;\n      if (!src) continue;\n      out.push({ src, full: ii.url || src, title: p.title || q, source: 'commons', mime: ii.mime || 'image/jpeg' });\n    }\n    return out;\n  } catch (e) { return []; }\n}\nasync function searchOpenverse(q, limit) {\n  try {\n    const data = await http.call(this, 'https://api.openverse.org/v1/images/', {\n      q: String(q||''), page_size: Math.min(12, limit || 8),\n    });\n    return asArr(data && data.results).map(r => ({\n      src: r.url || r.thumbnail, full: r.url, title: r.title || q, source: 'openverse', mime: 'image/jpeg',\n    })).filter(x => x.src);\n  } catch (e) { return []; }\n}\nasync function searchWiki(q, limit) {\n  try {\n    const data = await http.call(this, 'https://en.wikipedia.org/w/api.php', {\n      action:'query', format:'json', generator:'search', gsrsearch:String(q),\n      gsrlimit: Math.min(8, limit||6), prop:'pageimages', piprop:'thumbnail|name',\n      pithumbsize:1280, origin:'*',\n    });\n    const out = [];\n    for (const p of Object.values((data && data.query && data.query.pages) || {})) {\n      const src = p.thumbnail && p.thumbnail.source;\n      if (!src) continue;\n      out.push({ src, full: src, title: p.title || q, source: 'wikipedia', mime: 'image/jpeg' });\n    }\n    return out;\n  } catch (e) { return []; }\n}\nasync function searchLoc(q, limit) {\n  try {\n    const data = await http.call(this, 'https://www.loc.gov/search/', {\n      q: String(q||''), fo:'json', c: Math.min(20, (limit||8)*2), fa:'online-format:image',\n    });\n    const out = [];\n    for (const r of asArr(data && data.results)) {\n      const urls = asArr(r.image_url || r.image_urls);\n      const src = urls[0] || '';\n      if (!src) continue;\n      out.push({ src, full: src, title: r.title || q, source: 'loc', mime: 'image/jpeg' });\n      if (out.length >= (limit||8)) break;\n    }\n    return out;\n  } catch (e) { return []; }\n}\nasync function searchGoogleCse(q, limit) {\n  const key = (typeof $env !== 'undefined' && ($env.GOOGLE_CSE_KEY || $env.GOOGLE_API_KEY)) || '';\n  const cx = (typeof $env !== 'undefined' && ($env.GOOGLE_CSE_CX || $env.GOOGLE_CSE_ID)) || '';\n  if (!key || !cx) return [];\n  try {\n    const data = await http.call(this, 'https://www.googleapis.com/customsearch/v1', {\n      key, cx, q: String(q||''), searchType: 'image', num: Math.min(10, limit || 8), safe: 'active',\n    });\n    return asArr(data && data.items).map(it => ({\n      src: it.link, full: it.link, title: it.title || q, source: 'google_cse', mime: 'image/jpeg',\n    })).filter(x => x.src);\n  } catch (e) { return []; }\n}\n\nfunction enQueries(tema, script) {\n  const blob = String(tema||'') + ' ' + String(script||'');\n  const packs = [\n    [/дамаск|вутц|wootz|булат|damascus.?steel/i, ['Damascus steel blade pattern closeup','Wootz crucible steel cake India','Damascus sword museum historical','Crucible steel furnace bloomery']],\n    [/стоунхендж|stonehenge|блоустоун/i, ['Stonehenge Wiltshire trilithon','Stonehenge aerial England','Stonehenge bluestones Preseli','Stonehenge sunrise sarsen']],\n    [/ольмек|olmec/i, ['Olmec colossal head Mexico','Olmec stone head La Venta','Olmec sculpture Veracruz']],\n    [/пантеон|pantheon/i, ['Pantheon Rome dome interior','Pantheon Rome exterior columns','Roman concrete Pantheon oculus']],\n    [/потоп|ной|ковчег|noah|flood|gilgamesh/i, ['Noahs ark historical illustration','Gilgamesh flood tablet British Museum','Mount Ararat landscape','Mesopotamian flood myth relief']],\n    [/сфинкс|sphinx|гиз/i, ['Great Sphinx of Giza','Sphinx Giza profile','Giza plateau pyramids Sphinx']],\n    [/ангкор|angkor/i, ['Angkor Wat temple Cambodia','Angkor Wat towers','Angkor Wat galleries stone']],\n    [/боробудур|borobudur/i, ['Borobudur temple Java','Borobudur stupa Indonesia','Borobudur aerial']],\n    [/мачу|machu|picchu/i, ['Machu Picchu Peru ruins','Machu Picchu aerial Andes','Inca stone walls Machu Picchu']],\n    [/помпе|pompeii/i, ['Pompeii ruins Vesuvius','Pompeii plaster casts bodies','Pompeii forum ancient']],\n    [/колизей|colosseum/i, ['Colosseum Rome arena','Colosseum hypogeum underground','Roman Colosseum exterior']],\n    [/айя.?соф|hagia.?sophia/i, ['Hagia Sophia Istanbul interior','Hagia Sophia dome mosaics','Hagia Sophia exterior']],\n    [/константинопол|1453|theodosian/i, ['Fall of Constantinople 1453 painting','Theodosian Walls Istanbul','Ottoman cannon Constantinople']],\n    [/гавгамел|alexander|александр/i, ['Battle of Gaugamela painting','Alexander the Great mosaic','Macedonian phalanx ancient']],\n    [/фермопил|thermopylae/i, ['Battle of Thermopylae painting','Thermopylae pass Greece','Leonidas Spartans illustration']],\n    [/ганнибал|hannibal|альп/i, ['Hannibal crossing Alps elephants','Hannibal Alps painting historical','Carthaginian army Alps']],\n    [/теночтитлан|tenochtitlan|ацтек/i, ['Tenochtitlan reconstruction','Aztec Templo Mayor Mexico','Lake Texcoco Tenochtitlan map']],\n    [/наска|nazca/i, ['Nazca lines Peru aerial','Nazca geoglyph hummingbird','Nazca desert lines']],\n    [/моаи|rapa.?nui|пасхал/i, ['Moai statues Easter Island','Rapa Nui moai quarry','Moai transport experiment']],\n    [/гёбекли|gobekli/i, ['Gobekli Tepe pillars Turkey','Gobekli Tepe archaeological site','T-shaped pillars Gobekli Tepe']],\n    [/плащаниц|shroud|турин/i, ['Shroud of Turin closeup','Turin Shroud historical photograph','Shroud of Turin exhibition']],\n    [/вавилон|babel|зиккурат/i, ['Tower of Babel Bruegel','Etemenanki ziggurat reconstruction','Babylon Ishtar Gate']],\n    [/иерихон|jericho/i, ['Jericho archaeological walls','Tell es-Sultan Jericho excavation','Jericho ancient tower']],\n  ];\n  for (const [re, qs] of packs) {\n    if (re.test(blob)) return qs.slice();\n  }\n  // generic: first clause of tema + historical photograph\n  const core = String(tema||'').split(/[:—–\\-]/)[0].trim();\n  const base = core || 'ancient history archaeology';\n  return [\n    base + ' historical photograph',\n    base + ' archaeological site',\n    base + ' museum artifact',\n    base + ' ruins documentary',\n  ];\n}\n\nfunction priority(st) {\n  const s = String(st||'').toLowerCase().trim();\n  if (s === 'в работе') return 0;\n  if (s === 'fail' || s === 'ошибка' || s === 'error') return 1;\n  if (s === 'сценарий готов') return 2;\n  if (s === 'новая') return 3;\n  return 9;\n}\n\nconst rows = $input.all().map(i => i.json || {});\nconst candidates = [];\nfor (const r of rows) {\n  const tema = String(r['тема/эпоха'] || r['Тема'] || r.tema || '').trim();\n  const st = String(r['статус'] || r['Статус'] || '').trim();\n  const stLow = st.toLowerCase();\n  if (!tema) continue;\n  if (STATUS_SKIP.test(stLow) && !STATUS_OK.has(stLow)) continue;\n  if (!STATUS_OK.has(stLow)) continue;\n  const row = r.row_number;\n  const prev = sd.prepped[String(row)] || {};\n  if (prev.count >= PER_TOPIC && prev.ts && (now - prev.ts) < WEEK) continue;\n  candidates.push({\n    row, tema, status: st,\n    script: String(r['сценарий'] || r['Сценарий'] || r['Цитата'] || '').slice(0, 500),\n    pri: priority(stLow),\n  });\n}\ncandidates.sort((a,b) => a.pri - b.pri || Number(a.row||0) - Number(b.row||0));\nconst batch = candidates.slice(0, BATCH_TOPICS);\n\nconst out = [];\nconst seenUrl = new Set();\nfor (const item of batch) {\n  const queries = enQueries(item.tema, item.script);\n  const bag = [];\n  for (const q of queries.slice(0, 4)) {\n    const parts = await Promise.all([\n      searchCommons.call(this, q, 8),\n      searchOpenverse.call(this, q, 6),\n      searchWiki.call(this, q, 5),\n      searchLoc.call(this, q, 5),\n      searchGoogleCse.call(this, q, 5),\n    ]);\n    for (const list of parts) for (const c of list) bag.push(Object.assign({}, c, { query: q }));\n  }\n  // light relevance: title should share a token with tema/query\n  const tokens = (item.tema + ' ' + queries.join(' ')).toLowerCase().split(/[^a-zа-яё0-9]+/i).filter(t => t.length >= 4);\n  const scored = [];\n  for (const c of bag) {\n    const key = c.src || c.full;\n    if (!key || seenUrl.has(key)) continue;\n    const tit = String(c.title||'').toLowerCase();\n    if (/wedding|selfie|stock couple|porn|xxx/i.test(tit)) continue;\n    let sc = 1;\n    for (const t of tokens.slice(0, 12)) if (tit.includes(t) || key.toLowerCase().includes(t)) sc += 2;\n    if (c.source === 'commons') sc += 2;\n    if (c.source === 'google_cse') sc += 1;\n    scored.push({ c, sc });\n  }\n  scored.sort((a,b) => b.sc - a.sc);\n  const pick = scored.slice(0, PER_TOPIC);\n  let i = 0;\n  for (const { c } of pick) {\n    i += 1;\n    const key = c.src || c.full;\n    seenUrl.add(key);\n    const fileName = `prep_r${item.row}__${String(i).padStart(2,'0')}__${slug(item.tema)}.jpg`;\n    out.push({\n      json: {\n        imageUrl: key,\n        fileName,\n        label: fileName,\n        row_number: item.row,\n        tema: item.tema,\n        status: item.status,\n        title: c.title || '',\n        source: c.source || '',\n        query: c.query || '',\n        prep_batch: true,\n      },\n    });\n  }\n  sd.prepped[String(item.row)] = { count: pick.length, ts: now, tema: item.tema };\n}\n\nif (!out.length) {\n  return [{ json: { prep_empty: true, message: 'Нет тем для prep или уже залиты за неделю', checked: candidates.length } }];\n}\nreturn out;\n"
+      }
+    },
+    {
+      "id": "73b7ea04-3d6c-4dca-85b6-b98181c22e7c",
+      "name": "Есть URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hasurl",
+              "leftValue": "={{ !$json.prep_empty && !!$json.imageUrl }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7012d5f6-4bc3-47b1-aeba-18b228addb90",
+      "name": "Скачать картинку",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        -80
+      ],
+      "parameters": {
+        "url": "={{ $json.imageUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "OddsHistoryBot/1.0 (n8n; Asset Prep; +https://n8n.yad26ai.uk)"
+            },
+            {
+              "name": "Accept",
+              "value": "image/jpeg,image/png,image/webp,image/*;q=0.8,*/*;q=0.5"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "fa7f3cd1-7416-4322-a519-27282ec2f00f",
+      "name": "Drive Upload Prep",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1360,
+        -80
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "MwSA5XW6CAzwDOLT",
+          "name": "Google Drive account"
+        }
+      },
+      "parameters": {
+        "name": "={{ ($json.fileName || 'prep.jpg').toString().replace(/[\\\\/:*?\"<>|]/g,' ').trim().slice(0,80) }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1Jougu0d4kudE6ubXO-GVUqhJ0Cu0GSmB",
+          "mode": "id",
+          "cachedResultName": "ODD history"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2ccbb722-29d9-4741-baa5-d874b54d1593",
+      "name": "Drive Public Prep",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1600,
+        -80
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "MwSA5XW6CAzwDOLT",
+          "name": "Google Drive account"
+        }
+      },
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $json.id }}/permissions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ role: 'reader', type: 'anyone' }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c860c596-1d46-479f-befd-eb98f3788492",
+      "name": "Сводка Prep",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// сводка Asset Prep — берём файлы из Drive Upload Prep\nlet uploaded = [];\ntry { uploaded = $('Drive Upload Prep').all().map(i => i.json || {}); } catch (e) { uploaded = []; }\nconst searched = [];\ntry { searched.push(...$('Поиск картинок по темам').all().map(i => i.json || {})); } catch (e) {}\nif (searched.length === 1 && searched[0].prep_empty) {\n  return [{ json: searched[0] }];\n}\nconst by = {};\nfor (let i = 0; i < uploaded.length; i++) {\n  const u = uploaded[i];\n  const meta = searched[i] || {};\n  const row = meta.row_number != null ? meta.row_number : null;\n  const key = row != null ? String(row) : ('f'+i);\n  if (!by[key]) by[key] = { row_number: row, tema: meta.tema || '', status: meta.status || '', uploaded: 0, files: [], sources: {} };\n  by[key].uploaded += 1;\n  by[key].files.push({ id: u.id, name: u.name || meta.fileName });\n  const s = meta.source || 'unknown';\n  by[key].sources[s] = (by[key].sources[s] || 0) + 1;\n}\nconst rows = Object.values(by);\nreturn [{ json: { prep_ok: true, topics: rows.length, images: uploaded.length, rows, marker: 'ZAVOD_ASSET_PREP_V1' } }];\n"
+      }
+    },
+    {
+      "id": "f6c490e0-6d28-42fc-8e8c-6077e6b1081a",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -200
+      ],
+      "parameters": {
+        "content": "## Odds History — Asset Prep\nЧитает лист **Short History**, для статусов `новая` / `в работе` / `сценарий готов` / FAIL ищет картинки (Commons + Openverse + Wiki + LOC, опционально Google CSE), скачивает и кладёт в Drive `ODD history` как `prep_r{ROW}__NN__slug.jpg`.\n\nЛимит: 20 тем × 8 кадров за запуск. Повтор той же строки — не раньше недели.\n\nShort подхватывает `prep_r*` в Asset Resolve.",
+        "height": 320,
+        "width": 420
+      }
+    },
+    {
+      "id": "64220488-55f6-4e82-b1c5-5c3717907733",
+      "name": "Мета после скачивания",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        -80
+      ],
+      "parameters": {
+        "jsCode": "// сохранить fileName/tema после HTTP file download\nconst prev = (() => { try { return $('Поиск картинок по темам').item.json || {}; } catch(e) { return $json || {}; } })();\nconst item = $input.first();\nconst binary = item.binary || {};\n// n8n кладёт файл обычно в binary.data\nreturn [{\n  json: {\n    ...prev,\n    fileName: prev.fileName || prev.label || 'prep.jpg',\n    label: prev.label || prev.fileName || 'prep',\n    imageUrl: prev.imageUrl || '',\n  },\n  binary,\n}];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Вручную": {
+      "main": [
+        [
+          {
+            "node": "Get Quotes Short History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Quotes Short History": {
+      "main": [
+        [
+          {
+            "node": "Поиск картинок по темам",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Поиск картинок по темам": {
+      "main": [
+        [
+          {
+            "node": "Есть URL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Есть URL?": {
+      "main": [
+        [
+          {
+            "node": "Скачать картинку",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Сводка Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Скачать картинку": {
+      "main": [
+        [
+          {
+            "node": "Мета после скачивания",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive Upload Prep": {
+      "main": [
+        [
+          {
+            "node": "Drive Public Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drive Public Prep": {
+      "main": [
+        [
+          {
+            "node": "Сводка Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Мета после скачивания": {
+      "main": [
+        [
+          {
+            "node": "Drive Upload Prep",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
