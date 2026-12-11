@@ -1,0 +1,603 @@
+{
+  "name": "Биография — Telegram/Webhook → Google Sheets",
+  "nodes": [
+    {
+      "id": "bio-wh",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "bio-dictation",
+      "parameters": {
+        "path": "bio-dictation",
+        "httpMethod": "POST",
+        "responseMode": "lastNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "bio-norm",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst body = raw.body || raw;\nconst chatId = body.chatId != null ? String(body.chatId) : '';\nconst hasVoice = !!(body.hasVoice || body.voiceFileId || body.fileId);\nconst voiceFileId = body.voiceFileId || body.fileId || null;\nlet text = String(body.text || body.promptText || body.bioText || '').trim();\n// strip leading command if still present\ntext = text.replace(/^(?:биография|био|biography|bio)\\s*[:\\-–]?\\s*/i, '').trim();\nconst source = String(body.source || 'telegram').trim() || 'telegram';\nconst reply = body.reply !== false;\nif (!hasVoice && !text) {\n  return [{ json: { ok: false, error: 'empty', chatId, reply, sheetUrl: 'https://docs.google.com/spreadsheets/d/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/edit' } }];\n}\nreturn [{ json: { ok: true, chatId, hasVoice, voiceFileId, text, source, reply, sheetUrl: 'https://docs.google.com/spreadsheets/d/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/edit' } }];\n"
+      }
+    },
+    {
+      "id": "bio-empty?",
+      "name": "Empty?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "e1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "bio-empty-out",
+      "name": "Empty reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        700,
+        120
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "ok",
+              "value": "false",
+              "type": "boolean"
+            },
+            {
+              "id": "a2",
+              "name": "error",
+              "value": "empty",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "hint",
+              "value": "Пришли: биография: <текст>  или голосовое с подписью «биография»",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "sheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/edit",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bio-voice?",
+      "name": "Voice?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ $json.hasVoice }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "bio-tg-file",
+      "name": "TG getFile",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        940,
+        480
+      ],
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.voiceFileId }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "EWofv5MQpR3A2fH8",
+          "name": "Languages-on-site"
+        }
+      },
+      "webhookId": "8aadcf81-57c5-464d-a6ec-3cc80350dd3c"
+    },
+    {
+      "id": "bio-b64",
+      "name": "Audio → base64",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        480
+      ],
+      "parameters": {
+        "jsCode": "const bin = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst prev=$('Normalize').first().json;\nreturn [{ json: { ...prev, audioBase64: bin.toString('base64') } }];"
+      }
+    },
+    {
+      "id": "bio-stt",
+      "name": "Gemini STT",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        480
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [ { parts: [ { text: 'Транскрибируй это голосовое сообщение дословно на русском языке. Верни ТОЛЬКО текст расшифровки, без пояснений и кавычек.' }, { inline_data: { mime_type: 'audio/ogg', data: $json.audioBase64 } } ] } ] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Lq9r0R75MVhCVFwd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "bio-voice-text",
+      "name": "Text from voice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1660,
+        480
+      ],
+      "parameters": {
+        "jsCode": "const prev=$('Normalize').first().json;\nconst t=String($json.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();\nif (!t) return [{ json: { ...prev, ok:false, error:'stt_empty' } }];\nreturn [{ json: { ...prev, text: t, source: prev.source + '+voice' } }];"
+      }
+    },
+    {
+      "id": "bio-use-text",
+      "name": "Use text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json }];"
+      }
+    },
+    {
+      "id": "bio-ready?",
+      "name": "Has text?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        360
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "t1",
+              "leftValue": "={{ !!$json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "bio-append",
+      "name": "Append row",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2140,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/values/%D0%9B%D0%B8%D1%81%D1%821!A:C:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[ $now.toFormat('yyyy-MM-dd HH:mm'), $json.text, $json.source ]] }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "MwSA5XW6CAzwDOLT",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "id": "bio-after",
+      "name": "After append",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2380,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const prev=$('Has text?').first().json;\nconst preview=String(prev.text||'').slice(0,180);\nreturn [{json:{\n  ok:true,\n  chatId: prev.chatId,\n  reply: prev.reply,\n  sheetUrl: prev.sheetUrl || 'https://docs.google.com/spreadsheets/d/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/edit',\n  textPreview: preview,\n  replyText: '✅ Биография записана в таблицу.\\n' + preview + (String(prev.text||'').length>180?'…':'') + '\\n' + (prev.sheetUrl || 'https://docs.google.com/spreadsheets/d/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/edit')\n}}];"
+      }
+    },
+    {
+      "id": "bio-need-tg?",
+      "name": "TG reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2620,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "r1",
+              "leftValue": "={{ !!$json.chatId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "r2",
+              "leftValue": "={{ $json.reply }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "bio-tg",
+      "name": "TG confirm",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2860,
+        200
+      ],
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.replyText }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "EWofv5MQpR3A2fH8",
+          "name": "Languages-on-site"
+        }
+      },
+      "webhookId": "0563da6c-83fb-4723-98e6-6afad0a6c730"
+    },
+    {
+      "id": "bio-done",
+      "name": "Done",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3100,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const j=$('After append').first().json;\nreturn [{ json: { ok:true, sheetUrl:j.sheetUrl, textPreview:j.textPreview } }];"
+      }
+    },
+    {
+      "id": "bio-fail",
+      "name": "Fail out",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2140,
+        480
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "ok",
+              "value": "false",
+              "type": "boolean"
+            },
+            {
+              "id": "a2",
+              "name": "error",
+              "value": "={{ $json.error || 'no_text' }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "sheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/1g5gghJyBd5nkzB4kWwQTdxrDPcXoeiDppTNmnQ3uy2o/edit",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Empty?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Empty?": {
+      "main": [
+        [
+          {
+            "node": "Voice?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Empty reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice?": {
+      "main": [
+        [
+          {
+            "node": "TG getFile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Use text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TG getFile": {
+      "main": [
+        [
+          {
+            "node": "Audio → base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio → base64": {
+      "main": [
+        [
+          {
+            "node": "Gemini STT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini STT": {
+      "main": [
+        [
+          {
+            "node": "Text from voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text from voice": {
+      "main": [
+        [
+          {
+            "node": "Has text?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use text": {
+      "main": [
+        [
+          {
+            "node": "Has text?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has text?": {
+      "main": [
+        [
+          {
+            "node": "Append row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fail out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row": {
+      "main": [
+        [
+          {
+            "node": "After append",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "After append": {
+      "main": [
+        [
+          {
+            "node": "TG reply?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TG reply?": {
+      "main": [
+        [
+          {
+            "node": "TG confirm",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TG confirm": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "exportedFrom": "034rHN7z3AbZ5xVI",
+    "activeOnExport": true
+  }
+}
