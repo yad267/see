@@ -1,8 +1,9 @@
 # Changelog History-канон
 
 ## 2026-12-18
+- Правда готовые → Drive `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` (Short Upload + Long Upload Video). Старая `16irkI6ngh6…` не использовать.
 - Правда + Отношения Short: хук — жёлтый текст + **чёрный** контур (`ikonOutline` реально уважает `black`; раньше всегда жёлтый/белый).
-- Отношения Upload Short уже → Drive `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ` (Отношения шорт). Ролик «МУЖИК ПРЯЧЕТ СТАЛЬ» = Правда → папка правды `16irkI6ngh6…`.
+- Отношения Upload Short → Drive `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ`.
 - TEST Vera Сцены: false-friends — `Хрустальные`≠steel (`ZAVOD_STEEL_WORD_BOUND_V1`), `Северной`≠Ной (`ZAVOD_NOAH_WORD_BOUND_V1`). LIVE History не трогала.
 - TEST Vera старт в TG: ворк + листы в Коле; после захвата склада — строка/тема (`TG: захват Vera`).
 - Vera Bank: спам TG «Gemini готов» ×N запросов — у `TG Plan` включён `executeOnce` (одно сообщение за прогон).

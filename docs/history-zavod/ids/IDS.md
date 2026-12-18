@@ -31,7 +31,8 @@
 | Папка | ID (ориентир) |
 |---|---|
 | **shorts history** (готовые шорты LIVE + Vera) | `1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c` |
-| шорт правда | `16irkI6ngh6-6oFCryohgBXebz74eOo43` |
+| **правда** готовые (шорт + long upload) | `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` |
+| шорт правда (старая, не использовать) | `16irkI6ngh6-6oFCryohgBXebz74eOo43` |
 | шорт отношения | `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ` |
 
 ## Маркеры кода (live)
