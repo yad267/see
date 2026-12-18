@@ -1,6 +1,7 @@
 # Changelog History-канон
 
 ## 2026-12-18
+- TEST Vera старт в TG: ворк + листы в Коле; после захвата склада — строка/тема (`TG: захват Vera`).
 - Vera Bank: спам TG «Gemini готов» ×N запросов — у `TG Plan` включён `executeOnce` (одно сообщение за прогон).
 - Vera Bank v2: **Gemini Vision** (+ Thumb/pack/apply) в существующий Bank; Buttons обновлены; webhook/Ping/snippets **не** импорт. TEST Vera: паста **Текст для TTS** `ZAVOD_TTS_YEARS_FIX_V1`. В лист `vera images bank` нужны колонки `vision_score` + `vision_note` (autoMap).
 - Vera Bank/Buttons накат (существующие ворки, **без** новых): `When Called` → `passthrough`; паузы/ретраи Sheets; EN через `Gemini EN` HTTP; TG старт/план/итог; Buttons — без повторного Drive на второе «Да»; Коля `6I Старт VB Buttons` → `waitForSubWorkflow: false`. Webhook и Vera Ping **не** импортировали. Бэкапы: `notes/vera-bank-backup-2026-12-18/`.
