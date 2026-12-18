@@ -15,6 +15,8 @@
 | borodino / 1812 | random modern moscow tourism | Napoleon Borodino 1812 historical painting |
 | battle density / battlefield (голый) | `Battlefield Farm` (geograph), farmhouse, Almansa reenactment, redcoat/musket | именной: `Siege of Jerusalem 1099 … manuscript` / `… historical painting` — **не** slug топика `battle_density` в query |
 | крестоносцы / Иерусалим 1099 | modern farm, Almansa Spain costumes, 18th-c redcoats | `Siege of Jerusalem 1099 crusaders medieval manuscript miniature` |
+| хрустальн* черепа / crystal skull | damascus steel, bloomery, bessemer (ложный `сталь` внутри «Хрустальные») | `British Museum crystal skull` / `Mitchell-Hedges crystal skull` |
+| Роанок / Croatoan / Северная Каролина | Gilgamesh, Mesopotamia, Noah ark (ложный `ной` внутри «Северной») | `Roanoke colony Croatoan John White map 1587` |
 
 ## Маркеры кода (live)
 
@@ -25,6 +27,7 @@
 - `ODDS_ENTITY_DEDUP_V1`
 - `ODDS_TARTARIA_MAP_NAMED_V2`
 - `ZAVOD_BATTLEFIELD_FARM_BAN_V1` — ban farm/Almansa; slug `battle_density` ≠ search query
+- `ZAVOD_STEEL_WORD_BOUND_V1` / `ZAVOD_NOAH_WORD_BOUND_V1` — границы слова для `сталь` / `ной` (TEST Vera; LIVE — отдельно по «да»)
 
 ## Как добавлять новый кейс
 

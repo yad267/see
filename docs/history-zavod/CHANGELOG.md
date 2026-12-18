@@ -1,6 +1,7 @@
 # Changelog History-канон
 
 ## 2026-12-18
+- TEST Vera Сцены: false-friends — `Хрустальные`≠steel (`ZAVOD_STEEL_WORD_BOUND_V1`), `Северной`≠Ной (`ZAVOD_NOAH_WORD_BOUND_V1`). LIVE History не трогала.
 - TEST Vera старт в TG: ворк + листы в Коле; после захвата склада — строка/тема (`TG: захват Vera`).
 - Vera Bank: спам TG «Gemini готов» ×N запросов — у `TG Plan` включён `executeOnce` (одно сообщение за прогон).
 - Vera Bank v2: **Gemini Vision** (+ Thumb/pack/apply) в существующий Bank; Buttons обновлены; webhook/Ping/snippets **не** импорт. TEST Vera: паста **Текст для TTS** `ZAVOD_TTS_YEARS_FIX_V1`. В лист `vera images bank` нужны колонки `vision_score` + `vision_note` (autoMap).
