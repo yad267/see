@@ -71,6 +71,7 @@ Pexels по политике канала — **не использовать** 
 | ⛔ Pexels | ban канала (`banned: pexels`) |
 | ⛔ Unsplash | ban (сток «красиво не про это») |
 | ⛔ Shutterstock / Adobe Stock | платный сток, не архив |
+| ⛔ **Google CSE / Custom Search API** | закрыт для новых клиентов; старые ключи только до **2027-01-01**. Не предлагать, не заводить (`ZAVOD_NO_GOOGLE_CSE_V1`). Парсить Google Images как браузер — тоже нельзя. |
 
 ---
 

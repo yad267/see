@@ -8,7 +8,7 @@
 2. Берёт темы со статусами: `новая`, `в работе`, `сценарий готов`, FAIL (до **20 тем** за запуск).
 3. Строит EN-запросы по теме (лексикон + generic).
 4. Ищет картинки: **Wikimedia Commons**, Openverse, Wikipedia, Library of Congress.
-5. Опционально **Google CSE**, если в env n8n есть `GOOGLE_CSE_KEY` + `GOOGLE_CSE_CX`.
+5. ~~Google CSE~~ — **не использовать** (API закрыт для новых; старые ключи до ~2027-01-01).
 6. Скачивает и заливает в Drive папку **ODD history** как:
    `prep_r{ROW}__01__slug.jpg` … (до 8 на тему), публичный read.
 7. Short **Asset Resolve** (`ZAVOD_PREP_DRIVE_V1`) подхватывает `prep_r{ROW}__*` и ставит их первыми.
@@ -21,4 +21,4 @@
 
 ## Google Images
 
-Без Custom Search Engine ключа Google Images недоступен официально. Бесплатный путь для истории — Commons/LOC (уже в ворке). CSE: создать Programmable Search (Image search) и прописать два env на VPS n8n.
+Парсить Google Images как браузер — нельзя. **Google Custom Search / CSE не заводим:** API закрыт для новых клиентов; у старых — только до **1 января 2027**. Путь для History — Commons / Openverse / Wiki / LOC (+ банк Vera с фильтром по сценарию).
