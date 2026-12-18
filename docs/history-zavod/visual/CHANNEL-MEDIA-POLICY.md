@@ -26,8 +26,22 @@
 ## Куда класть (`folder: library`)
 
 Общая библиотека с тегами: `entity` / `event` / `place` / `year` / `visual_type`.  
-Не «одна свалка», не только папка на тему без тегов.  
-Конкретный Drive path — при реализации prefetch (после «да» на ворк).
+Не «одна свалка», не только папка на тему без тегов.
+
+**Drive-папки банка «Картинка» (Дима, 2026-12-17)** — лить одобренные кадры сюда, **оригинальным именем файла**:
+
+| Канал в TG | Папка Google Drive |
+|---|---|
+| хистори | **`Хистори media`** |
+| Правда | **`Правда media`** |
+| Отношения | **`Отношения media`** |
+| Моё | пока не задано |
+
+TEST Vera читает и пишет **только** в **`Хистори media`** (`ZAVOD_HIST_MEDIA_ONLY_V1` / `ZAVOD_HIST_MEDIA_READ_ONLY_V1`) — **без** ODD fallback на prep.
+
+**Хистори:** после TG **Да** файл сразу в Drive **`Хистори media`** как `prep_r{ROW}__NN__{оригинал}.ext` (`ZAVOD_IMG_YES_DRIVE_V1`). TEST Vera читает эту папку в Asset Resolve (`ZAVOD_HIST_MEDIA_FOLDER_V1`). Правда/Отношения media — позже.
+
+**Готовые шорты Vera** → та же Drive-папка, что LIVE History: **`shorts history`** (`1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c`).
 
 ## Разрешено (`allowed`)
 

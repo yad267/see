@@ -5,6 +5,7 @@
 | Имя UI | ID | Роль |
 |---|---|---|
 | **03 - History Short** | `t3ZzwZgiyYcF5SCh` | шорт History / Odds |
+| **TEST Vera** (History Short тест) | `aVcB5dj3bsuuOOSJ` | тест-шорт; склад `history short VERA` |
 | **05 - History Long** | `qqKll9yYAQ6kY6i2` | long History |
 | Коля 07 (роутер) | `Q002rt3gtKj0Th2h` | бот; `lvt:odds` → long |
 | zzz-TMP-seed-short-history-200 | `xtSzlt7xyHy4fB1c` | разовый сидер тем (выкл.) |
@@ -16,7 +17,8 @@
 | Что | Значение |
 |---|---|
 | Spreadsheet | `1SEwFoB90DK0EuAfVKAnihazk5732GWMg7EzO58pRxps` |
-| Лист склада шортов | **Short History** (gid `2014413669`) |
+| Лист склада шортов | **history short** (gid `1929431735`) LIVE |
+| Лист TEST Vera | **history short VERA** (gid `1241390441`) |
 | Кэш EN-запросов | **Кэш переводов** |
 | Config завода | **Завод Config** |
 | Credential Sheets | `AKTC3anfDqVEHBle` (googleApi SA) |
@@ -28,7 +30,7 @@
 
 | Папка | ID (ориентир) |
 |---|---|
-| шорт история / upload long | `1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c` |
+| **shorts history** (готовые шорты LIVE + Vera) | `1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c` |
 | шорт правда | `16irkI6ngh6-6oFCryohgBXebz74eOo43` |
 | шорт отношения | `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ` |
 

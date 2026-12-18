@@ -1,5 +1,22 @@
 # Changelog History-канон
 
+## 2026-12-18
+- TEST Vera (`aVcB5dj3bsuuOOSJ`): хук/кредит — **жёлтый текст + чёрный контур** как LIVE History (`ODDS_HOOK_YELLOW_BLACK_OUTLINE_V1`).
+- Vera Asset Resolve: **не читает** ODD history на prep (`ZAVOD_HIST_MEDIA_READ_ONLY_V1`); soft-bypass junk убран → hard FAIL без своих кадров.
+- Клипы: guard по теме (`ZAVOD_CLIP_TEMA_GUARD_V1`).
+- Готовые шорты Vera → Drive **`shorts history`** (`1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c`), лист **`history short VERA`**.
+
+## 2026-12-17
+- Vera доделка: только **`Хистори media`** (без ODD); банк — строгий EN + prefer без перевода (`ZAVOD_HIST_MEDIA_ONLY_V1`, `ZAVOD_IMG_STRICT_EN_V1`, `ZAVOD_IMG_NEED_EN_V1`).
+- **Да** в банке хистори → Drive `Хистори media` (`prep_r…`); TEST Vera читает папку (`ZAVOD_IMG_YES_DRIVE_V1`, `ZAVOD_HIST_MEDIA_FOLDER_V1`).
+- Drive для банка «Картинка»: **`Хистори media`** / **`Правда media`** / **`Отношения media`** (ориг. имя файла). См. `visual/CHANNEL-MEDIA-POLICY.md`.
+- Vera Images Bank: кнопка **Картинка** → подменю каналов; **ЕЩЁ** с каналом; orig title в caption/`fileName`; дедуп (`ZAVOD_IMG_BANK_NEXT_V1`, `ZAVOD_IMG_DEDUP_V2`).
+
+## 2026-12-15
+- TEST Vera Asset Resolve: поиск картинок **сначала по `триггер картинки`** (`ZAVOD_HS_TRIGGER_SEARCH_V1`) → qlist / subjects / kwQ.
+- TEST Vera → лист **`history short VERA`** (клон `history short`, gid `1241390441`); LIVE остаётся на `history short`.
+- Vera: после сценария — EN-перевод (OpenRouter) в колонки `английский сценарий` + `триггер картинки`; поиск картинок предпочитает EN/триггеры (`ZAVOD_HS_EN_TRANSLATE_V1`, `ZAVOD_HS_EN_FROM_SHEET_V1`).
+
 ## 2026-12-06 (Europe/Dublin)
 
 - Кнопка TG **Очередь** → монитор 16 (YT+TikTok покрытие); см. `ops/CHANNEL-QUEUE-BTN.md`.
