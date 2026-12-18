@@ -1,6 +1,7 @@
 # Changelog History-канон
 
 ## 2026-12-18
+- Vera Bank/Buttons накат (существующие ворки, **без** новых): `When Called` → `passthrough`; паузы/ретраи Sheets; EN через `Gemini EN` HTTP; TG старт/план/итог; Buttons — без повторного Drive на второе «Да»; Коля `6I Старт VB Buttons` → `waitForSubWorkflow: false`. Webhook и Vera Ping **не** импортировали. Бэкапы: `notes/vera-bank-backup-2026-12-18/`.
 - **Дима:** Google CSE **не делаем** — API закрыт для новых; старые только до 2027-01-01. Парсить Google Images как браузер — нельзя. Левые кадры = фильтр банка по сценарию (правит Дима), не «нет картинок в Google». Канон: `API-KEYS-REGISTER.md`, `README-asset-prep.md` (`ZAVOD_NO_GOOGLE_CSE_V1`).
 - TEST Vera (`aVcB5dj3bsuuOOSJ`): хук/кредит — **жёлтый текст + чёрный контур** как LIVE History (`ODDS_HOOK_YELLOW_BLACK_OUTLINE_V1`).
 - Vera Asset Resolve: **не читает** ODD history на prep (`ZAVOD_HIST_MEDIA_READ_ONLY_V1`); soft-bypass junk убран → hard FAIL без своих кадров.
