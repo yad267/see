@@ -1,5 +1,8 @@
 # Changelog History-канон
 
+## 2026-12-19
+- Vera Images Bank: если у строки «новая» нет сценария — банк **сам** пишет RU (`хук` + `сценарий русский`) в склад и идёт дальше за картинками. Сообщение «ещё нет сценария, нажмите Картинка снова» убрано (`ZAVOD_IMG_AUTO_SCRIPT_V1`). Статус строки не меняется. Рендер не запускала.
+
 ## 2026-12-18
 - Vera Images Bank (`N9NF3WPo2FCmDTSE`): накат пасты Димы — **без** Webhook; `TG Plan` `executeOnce`; Vision-цепочка на месте; timeout 1200. Снимок: `notes/vera-bank-backup-2026-12-18/Vera_Images_Bank_LIVE_after_paste_apply.json` (Europe/Dublin ~22:29).
 - Правда готовые → Drive `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` (Short Upload + Long Upload Video). Старая `16irkI6ngh6…` не использовать.

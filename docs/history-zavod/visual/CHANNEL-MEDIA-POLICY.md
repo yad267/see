@@ -41,6 +41,8 @@ TEST Vera читает и пишет **только** в **`Хистори media
 
 **Хистори:** после TG **Да** файл сразу в Drive **`Хистори media`** как `prep_r{ROW}__NN__{оригинал}.ext` (`ZAVOD_IMG_YES_DRIVE_V1`). TEST Vera читает эту папку в Asset Resolve (`ZAVOD_HIST_MEDIA_FOLDER_V1`). Правда/Отношения media — позже.
 
+**Банк «Картинка» (Дима, 2026-12-19):** если у строки склада ещё нет сценария, Vera Images Bank сам пишет RU-сценарий в лист и продолжает поиск кадров (`ZAVOD_IMG_AUTO_SCRIPT_V1`). Не останавливается с просьбой нажать «Картинка» снова.
+
 **Готовые шорты Vera** → та же Drive-папка, что LIVE History: **`shorts history`** (`1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c`).
 
 ## Разрешено (`allowed`)
