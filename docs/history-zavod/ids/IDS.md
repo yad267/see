@@ -5,7 +5,9 @@
 | Имя UI | ID | Роль |
 |---|---|---|
 | **03 - History Short** | `t3ZzwZgiyYcF5SCh` | шорт History / Odds |
-| **TEST Vera** (History Short тест) | `aVcB5dj3bsuuOOSJ` | тест-шорт; склад `history short VERA` |
+| **TEST Vera** (History Short тест) | `aVcB5dj3bsuuOOSJ` | тест-шорт; склад `history short VERA`; кадры только из банка |
+| **Vera Images Bank** | `N9NF3WPo2FCmDTSE` | отдельный поиск картинок |
+| **Vera Bank Buttons** | `ByxhVfEIEHmfphnK` | Да/Нет → Drive `Хистори media` |
 | **05 - History Long** | `qqKll9yYAQ6kY6i2` | long History |
 | Коля 07 (роутер) | `Q002rt3gtKj0Th2h` | бот; `lvt:odds` → long |
 | zzz-TMP-seed-short-history-200 | `xtSzlt7xyHy4fB1c` | разовый сидер тем (выкл.) |
@@ -31,6 +33,7 @@
 | Папка | ID (ориентир) |
 |---|---|
 | **shorts history** (готовые шорты LIVE + Vera) | `1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c` |
+| **Хистори media** (одобренные кадры банка, `prep_r{ROW}__*`) | `1Jougu0d4kudE6ubXO-GVUqhJ0Cu0GSmB` |
 | **правда** готовые (шорт + long upload) | `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` |
 | шорт правда (старая, не использовать) | `16irkI6ngh6-6oFCryohgBXebz74eOo43` |
 | шорт отношения | `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ` |

@@ -7,13 +7,14 @@ alwaysApply: true
 
 # History канон — сначала полка, потом руки
 
-Канон завода History лежит в репо:
+Общая полка всего завода: **`docs/zavod/`** (вход: `README.md`).
+Канон History лежит в репо:
 
 **`docs/history-zavod/`** (вход: `README.md`, порядок: `00-HOW-TO-USE.md`).
 
 Перед патчем n8n / сидом тем / разбором FAIL / вопросом «как устроен short/long»:
 
-1. Открой нужный файл из дерева (`pipeline/`, `visual/`, `warehouse/`, `ops/`, `ids/`).
+1. Открой `docs/zavod/README.md`, затем нужный файл History (`pipeline/`, `visual/`, `warehouse/`, `ops/`, `ids/`).
 2. Новое решение Димы → допиши туда же + `CHANGELOG.md` в тот же день.
 3. Рендер не запускать без явного «да» (`ops/NO-AUTO-RENDER.md`).
 4. Short и Long — паритет визуала (`visual/MEDIA-SEARCH.md`).
