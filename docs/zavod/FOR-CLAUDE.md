@@ -2,13 +2,15 @@
 
 Ты работаешь вместе с Мариной по заводу Димы. Читайте одну полку.
 
-## Что открыть
+## Что открыть на Спутнике
 
-1. `/Users/kolya/see/docs/zavod/README.md`
-2. `/Users/kolya/see/docs/zavod/RULES.md`
-3. `/Users/kolya/see/docs/zavod/MAP.md`
-4. `/Users/kolya/see/docs/zavod/CHANGELOG.md`
-5. Для History: `/Users/kolya/see/docs/history-zavod/README.md`
+Claude стоит на Спутнике. Читай папку `/Users/Sputnik/zavod/`.
+
+1. `/Users/Sputnik/zavod/README.md`
+2. `/Users/Sputnik/zavod/docs/zavod/RULES.md`
+3. `/Users/Sputnik/zavod/docs/zavod/MAP.md`
+4. `/Users/Sputnik/zavod/docs/zavod/CHANGELOG.md`
+5. Для History: `/Users/Sputnik/zavod/docs/history-zavod/README.md`
 
 ## Как работать
 
@@ -18,13 +20,7 @@
 - После решения Димы дописать `docs/zavod/CHANGELOG.md`. Для History ещё `docs/history-zavod/CHANGELOG.md`.
 - Секреты не читать вслух и не копировать в чат.
 
-## Сейчас браузерный Claude
+## Доступ
 
 Коннектор `Yad26ai MCP` показывает ворки n8n.  
-Файлы этой полки он сам с диска Мака не открывает.
-
-Чтобы Claude видела те же файлы, нужен доступ к папке на этом Маке:
-
-`/Users/kolya/see/docs/zavod`
-
-Пока этого доступа нет, Дима может вставить в чат Claude текст `README.md`, `RULES.md`, `MAP.md` и свежий `CHANGELOG.md`.
+Файлы завода для Claude лежат в `/Users/Sputnik/zavod/`. Эту папку нужно открыть в Claude на Спутнике.
