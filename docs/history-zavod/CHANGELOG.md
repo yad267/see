@@ -1,0 +1,43 @@
+# Changelog History-канон
+
+## 2026-12-19
+- Vera Images Bank: если у строки «новая» нет сценария — банк **сам** пишет RU (`хук` + `сценарий русский`) в склад и идёт дальше за картинками. Сообщение «ещё нет сценария, нажмите Картинка снова» убрано (`ZAVOD_IMG_AUTO_SCRIPT_V1`). Статус строки не меняется. Рендер не запускала.
+
+## 2026-12-18
+- Vera Images Bank (`N9NF3WPo2FCmDTSE`): накат пасты Димы — **без** Webhook; `TG Plan` `executeOnce`; Vision-цепочка на месте; timeout 1200. Снимок: `notes/vera-bank-backup-2026-12-18/Vera_Images_Bank_LIVE_after_paste_apply.json` (Europe/Dublin ~22:29).
+- Правда готовые → Drive `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` (Short Upload + Long Upload Video). Старая `16irkI6ngh6…` не использовать.
+- Правда + Отношения Short: хук — жёлтый текст + **чёрный** контур (`ikonOutline` реально уважает `black`; раньше всегда жёлтый/белый).
+- Отношения Upload Short → Drive `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ`.
+- TEST Vera Сцены: false-friends — `Хрустальные`≠steel (`ZAVOD_STEEL_WORD_BOUND_V1`), `Северной`≠Ной (`ZAVOD_NOAH_WORD_BOUND_V1`). LIVE History не трогала.
+- TEST Vera старт в TG: ворк + листы в Коле; после захвата склада — строка/тема (`TG: захват Vera`).
+- Vera Bank: спам TG «Gemini готов» ×N запросов — у `TG Plan` включён `executeOnce` (одно сообщение за прогон).
+- Vera Bank v2: **Gemini Vision** (+ Thumb/pack/apply) в существующий Bank; Buttons обновлены; webhook/Ping/snippets **не** импорт. TEST Vera: паста **Текст для TTS** `ZAVOD_TTS_YEARS_FIX_V1`. В лист `vera images bank` нужны колонки `vision_score` + `vision_note` (autoMap).
+- Vera Bank/Buttons накат (существующие ворки, **без** новых): `When Called` → `passthrough`; паузы/ретраи Sheets; EN через `Gemini EN` HTTP; TG старт/план/итог; Buttons — без повторного Drive на второе «Да»; Коля `6I Старт VB Buttons` → `waitForSubWorkflow: false`. Webhook и Vera Ping **не** импортировали. Бэкапы: `notes/vera-bank-backup-2026-12-18/`.
+- **Дима:** Google CSE **не делаем** — API закрыт для новых; старые только до 2027-01-01. Парсить Google Images как браузер — нельзя. Левые кадры = фильтр банка по сценарию (правит Дима), не «нет картинок в Google». Канон: `API-KEYS-REGISTER.md`, `README-asset-prep.md` (`ZAVOD_NO_GOOGLE_CSE_V1`).
+- TEST Vera (`aVcB5dj3bsuuOOSJ`): хук/кредит — **жёлтый текст + чёрный контур** как LIVE History (`ODDS_HOOK_YELLOW_BLACK_OUTLINE_V1`).
+- Vera Asset Resolve: **не читает** ODD history на prep (`ZAVOD_HIST_MEDIA_READ_ONLY_V1`); soft-bypass junk убран → hard FAIL без своих кадров.
+- Клипы: guard по теме (`ZAVOD_CLIP_TEMA_GUARD_V1`).
+- Готовые шорты Vera → Drive **`shorts history`** (`1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c`), лист **`history short VERA`**.
+
+## 2026-12-17
+- Vera доделка: только **`Хистори media`** (без ODD); банк — строгий EN + prefer без перевода (`ZAVOD_HIST_MEDIA_ONLY_V1`, `ZAVOD_IMG_STRICT_EN_V1`, `ZAVOD_IMG_NEED_EN_V1`).
+- **Да** в банке хистори → Drive `Хистори media` (`prep_r…`); TEST Vera читает папку (`ZAVOD_IMG_YES_DRIVE_V1`, `ZAVOD_HIST_MEDIA_FOLDER_V1`).
+- Drive для банка «Картинка»: **`Хистори media`** / **`Правда media`** / **`Отношения media`** (ориг. имя файла). См. `visual/CHANNEL-MEDIA-POLICY.md`.
+- Vera Images Bank: кнопка **Картинка** → подменю каналов; **ЕЩЁ** с каналом; orig title в caption/`fileName`; дедуп (`ZAVOD_IMG_BANK_NEXT_V1`, `ZAVOD_IMG_DEDUP_V2`).
+
+## 2026-12-15
+- TEST Vera Asset Resolve: поиск картинок **сначала по `триггер картинки`** (`ZAVOD_HS_TRIGGER_SEARCH_V1`) → qlist / subjects / kwQ.
+- TEST Vera → лист **`history short VERA`** (клон `history short`, gid `1241390441`); LIVE остаётся на `history short`.
+- Vera: после сценария — EN-перевод (OpenRouter) в колонки `английский сценарий` + `триггер картинки`; поиск картинок предпочитает EN/триггеры (`ZAVOD_HS_EN_TRANSLATE_V1`, `ZAVOD_HS_EN_FROM_SHEET_V1`).
+
+## 2026-12-06 (Europe/Dublin)
+
+- Кнопка TG **Очередь** → монитор 16 (YT+TikTok покрытие); см. `ops/CHANNEL-QUEUE-BTN.md`.
+- Канон-папка `docs/history-zavod/` + rule `zavod-history-canon` + canvas-схема.
+- Визуал: lexicon V2, LLM plan, cache seed, tartaria named — Short **и** Long.
+- Склад: +200 уникальных тем в Short History; дубли сида → `дубль-seed`.
+- Запрет авторендера зафиксирован после 4× Тартария.
+- Починен Верификатор (`try` внутри Object.assign) на exec 74814.
+- Сидер/дедуп/verify `zzz-TMP-*` — разовые; **удалены** 2026-12-06 по ОК Димы (темы уже в Short History).
+- `#74838` крестоносцы 1099: query `battle density`/`battlefield` → Pexels Almansa + Wikimedia **Battlefield Farm**. Маркер `ZAVOD_BATTLEFIELD_FARM_BAN_V1` в Short+Long (Сцены/AR/Клипы/Верификатор). Рендер не запускала.
+- Политика канала (опрос Димы): `visual/CHANNEL-MEDIA-POLICY.md` + `visual/API-KEYS-REGISTER.md`. `entity_strict`, prefetch+FAIL, library-теги, Pexels ban, `hold-media`, approve=Дима, firstShip=`spec_only`. Медиа = Asset Resolve Short/Long, не отдельный ворк.

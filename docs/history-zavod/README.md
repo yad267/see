@@ -1,0 +1,37 @@
+# History завод — канон (Short + Long)
+
+**Зачем:** одна полка на всё про History. Перед любой правкой/диагностикой/сидом — сначала сюда, не в переписку.
+
+```
+docs/history-zavod/
+├── README.md                 ← ты здесь (вход)
+├── 00-HOW-TO-USE.md          ← как Марина обязана пользоваться
+├── ids/
+│   └── IDS.md                ← workflow / sheet / Drive / маркеры
+├── pipeline/
+│   ├── SHORT.md              ← 03 History Short
+│   ├── LONG.md               ← 05 History Long
+│   └── SCHEMA.md             ← дерево + mermaid (схема)
+├── warehouse/
+│   ├── SHORT-HISTORY-SHEET.md← склад тем Short History
+│   └── STATUSES.md           ← статусы строк
+├── visual/
+│   ├── MEDIA-SEARCH.md       ← сценарий → кадры (эталон)
+│   ├── CHANNEL-MEDIA-POLICY.md ← закон канала (ответы Димы)
+│   ├── API-KEYS-REGISTER.md  ← что регистрировать / ключи
+│   └── TARTARIA.md           ← карты только именные
+├── ops/
+│   ├── NO-AUTO-RENDER.md     ← рендер только после «да»
+│   ├── MONITOR.md            ← zavod-run-watch / repair
+│   ├── CHANNEL-QUEUE-BTN.md  ← TG кнопка «Очередь» YT/TikTok
+│   └── FAIL-NOTES.md         ← типовые FAIL
+└── CHANGELOG.md              ← решения по датам
+```
+
+Связанные skills (не дублировать смысл — ссылаться):
+
+- `zavod-visual-search` — медиа из сценария
+- `zavod-no-auto-render` — запрет авторендера
+- `zavod-tg-ux` — кнопки/копирование в TG
+
+Canvas-схема (визуал в Cursor): см. чат / Store — «History Short+Long pipeline».

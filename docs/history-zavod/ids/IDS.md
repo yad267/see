@@ -1,0 +1,51 @@
+# ID и якоря History
+
+## Workflows (live n8n `n8n.yad26ai.uk`)
+
+| Имя UI | ID | Роль |
+|---|---|---|
+| **03 - History Short** | `t3ZzwZgiyYcF5SCh` | шорт History / Odds |
+| **TEST Vera** (History Short тест) | `aVcB5dj3bsuuOOSJ` | тест-шорт; склад `history short VERA` |
+| **05 - History Long** | `qqKll9yYAQ6kY6i2` | long History |
+| Коля 07 (роутер) | `Q002rt3gtKj0Th2h` | бот; `lvt:odds` → long |
+| zzz-TMP-seed-short-history-200 | `xtSzlt7xyHy4fB1c` | разовый сидер тем (выкл.) |
+| zzz-TMP-dedupe-short-history-seed | `fDBRSmicNfzcSy3r` | разовый дедуп (выкл.) |
+| zzz-TMP-verify-short-history-counts | `PKjzQQvlaUcvWcfh` | разовая проверка (выкл.) |
+
+## Google Sheets — Second_Brain_PRO
+
+| Что | Значение |
+|---|---|
+| Spreadsheet | `1SEwFoB90DK0EuAfVKAnihazk5732GWMg7EzO58pRxps` |
+| Лист склада шортов | **history short** (gid `1929431735`) LIVE |
+| Лист TEST Vera | **history short VERA** (gid `1241390441`) |
+| Кэш EN-запросов | **Кэш переводов** |
+| Config завода | **Завод Config** |
+| Credential Sheets | `AKTC3anfDqVEHBle` (googleApi SA) |
+| Credential Drive | `MwSA5XW6CAzwDOLT` |
+
+> Один gid у Short History / старый «Radar History» — писать FAIL/статусы в **Short History**, не в Radar.
+
+## Drive (готовые ролики)
+
+| Папка | ID (ориентир) |
+|---|---|
+| **shorts history** (готовые шорты LIVE + Vera) | `1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c` |
+| **правда** готовые (шорт + long upload) | `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` |
+| шорт правда (старая, не использовать) | `16irkI6ngh6-6oFCryohgBXebz74eOo43` |
+| шорт отношения | `1eC6oO1at_ZeGZupbqtBOFX9BT39hG5QQ` |
+
+## Маркеры кода (live)
+
+| Маркер | Смысл |
+|---|---|
+| `ZAVOD_HISTORY_ENTITY_LEXICON_V2` | именные места/события/люди → EN query |
+| `ODDS_MAIN_FRAMES_V1` | 2–3 главных кадра из сценария |
+| `ODDS_TARTARIA_MAP_NAMED_V2` | Тартария = Delisle/Homann/… |
+| `ODDS_CACHE_SEED_V1` | RU из сценария → Кэш переводов |
+| `ODDS_VISUAL_LLM_PLAN_V1` | OpenRouter Gemini/DeepSeek план кадров |
+| `ODDS_BRAIN_VISUAL_USE_V1` | visual_* из мозга → subjects |
+| `ODDS_LONG_OR_CACHE_V1` | Long + OpenRouter/cache |
+| `ZAVOD_BRAIN_PARSE_V2` | разбор JSON мозга |
+| `ZAVOD_NO_AUTO_RENDER_V1` | запрет автозапуска рендера |
+| `ZAVOD_IMG_AUTO_SCRIPT_V1` | Bank: нет сценария → сам пишет RU в склад и ищет кадры |
