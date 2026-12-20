@@ -9,6 +9,10 @@ description: >-
 
 # Завод — поиск медиа из сценария (до конца)
 
+## Обложка-хук (первый кадр шорта)
+
+Первый кадр = сгенерированная обложка книги по сценарию. Хук сверху жёлтый с чёрной обводкой, буквы внутрь картинки не рисовать. Канон: `docs/history-zavod/visual/BOOK-COVER-HOOK.md`. Маркер `ZAVOD_BOOK_COVER_HOOK_V1`. Сначала TEST Vera. Рендер только после «да».
+
 ## Эталон = History
 
 History Short (`t3ZzwZgiyYcF5SCh`) + History Long (`qqKll9yYAQ6kY6i2`) — **золотой контур**.

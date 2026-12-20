@@ -52,3 +52,4 @@
 | `ZAVOD_BRAIN_PARSE_V2` | разбор JSON мозга |
 | `ZAVOD_NO_AUTO_RENDER_V1` | запрет автозапуска рендера |
 | `ZAVOD_IMG_AUTO_SCRIPT_V1` | Bank: нет сценария → сам пишет RU в склад и ищет кадры |
+| `ZAVOD_BOOK_COVER_HOOK_V1` | Первый кадр шорта = обложка книги; хук сверху, не внутри генерации |

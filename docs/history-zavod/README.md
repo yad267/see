@@ -21,6 +21,7 @@ docs/history-zavod/
 │   ├── MEDIA-SEARCH.md       ← сценарий → кадры (эталон)
 │   ├── CHANNEL-MEDIA-POLICY.md ← закон канала (ответы Димы)
 │   ├── API-KEYS-REGISTER.md  ← что регистрировать / ключи
+│   ├── BOOK-COVER-HOOK.md    ← первый кадр = обложка книги с хуком
 │   └── TARTARIA.md           ← карты только именные
 ├── ops/
 │   ├── NO-AUTO-RENDER.md     ← рендер только после «да»

@@ -52,7 +52,7 @@ Pexels по политике канала — **не использовать** 
 | B | **fal.ai** | Flux / хорошие исторические стили | https://fal.ai/ | `FAL_KEY` |
 | C | **Replicate** | Много моделей | https://replicate.com/ | `REPLICATE_API_TOKEN` |
 
-Дима выбирает **один** из A/B/C. Пока нет выбора — AI в прод не включаем.
+Дима, 2026-12-20: для обложки-хука сначала **A** (OpenRouter image, free Recraft), если не вышло — **B** (fal.ai Flux). В прод LIVE этим решением не включать. Канон: `BOOK-COVER-HOOK.md`.
 
 ### 3) Опционально усилить архивы
 

@@ -16,6 +16,7 @@ History
 
 ```
 сценарий (RU)
+  → первый кадр: обложка-хук (`ZAVOD_BOOK_COVER_HOOK_V1`, сначала TEST Vera)
   → тип кадра (map/battle/artifact/…)
   → ZAVOD_HISTORY_ENTITY_LEXICON_V2 (именные якоря)
   → ODDS_MAIN_FRAMES_V1 (+ brain visual_* )
