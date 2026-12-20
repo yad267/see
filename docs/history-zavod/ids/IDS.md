@@ -33,7 +33,7 @@
 | Папка | ID (ориентир) |
 |---|---|
 | **shorts history** (готовые шорты LIVE + Vera) | `1-p9XflZwHzuRJv7V37idRDYMJuS-1Z5c` |
-| **Хистори media** (одобренные кадры банка, `prep_r{ROW}__*`) | `1Jougu0d4kudE6ubXO-GVUqhJ0Cu0GSmB` |
+| **Хистори media** (одобренные кадры банка, `prep_r{ROW}__*`) | `1Jougu0d4kudE6ubXO-GVUqhJ0Cu0GSmB` (на Drive 2026-12-20 имя папки: `ODD history`) |
 | **Хистори ОБЛОЖКА** (первый кадр шорта, `prep_r{ROW}__00__cover`) | `1BUaAs9D82T0mpFRgdZVnCf5w5GdjsJoq` |
 | **правда** готовые (шорт + long upload) | `1g0BcPdUhCv5mIffUqqVqeJ4dHZYR389H` |
 | шорт правда (старая, не использовать) | `16irkI6ngh6-6oFCryohgBXebz74eOo43` |

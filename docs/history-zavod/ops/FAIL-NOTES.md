@@ -10,5 +10,7 @@
 | 4 одинаковых ролика | auto-retry + Append без row | NO-AUTO-RENDER + tema dedup |
 | TG Bad request guillemets | кавычки в parseMode | strip + parseMode None |
 | Make-video ушёл не туда | `lvt:` не odds | всегда `lvt:odds` → History Long |
+| TEST Vera переписал готовый сценарий, EN и триггеры пустые | Telegram после захвата терял `quote_ready`; перевод падал на `this.getCredentials`; склад не писал колонки EN | `ZAVOD_KEEP_SHEET_SCRIPT_V1`: готовый текст не трогать, EN и триггеры дописать |
+| Asset Resolve: нет кадров банка | нет `prep_r{ROW}__*` или обложки этой строки | банк и `книга хистори` для этой строки; чужой сток не подставлять |
 
 Английский тост Cursor «Couldn't resubmit… images…» — **не** n8n, протухшие вложения чата.

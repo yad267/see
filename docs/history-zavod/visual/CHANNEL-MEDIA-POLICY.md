@@ -39,6 +39,8 @@
 
 TEST Vera читает и пишет **только** в **`Хистори media`** (`ZAVOD_HIST_MEDIA_ONLY_V1` / `ZAVOD_HIST_MEDIA_READ_ONLY_V1`) — **без** ODD fallback на prep.
 
+**2026-12-20:** id папки кадров остаётся `1Jougu0d4kudE6ubXO-GVUqhJ0Cu0GSmB`. На Drive эта папка сейчас называется `ODD history`. Папки с именем `Хистори media` нет. TEST Vera `Asset Resolve` берёт кадры по этому id (`ZAVOD_HIST_MEDIA_FOLDER_ID_V1`), не по имени. Папку без слова Димы не переименовывала.
+
 **Хистори:** после TG **Да** файл сразу в Drive **`Хистори media`** как `prep_r{ROW}__NN__{оригинал}.ext` (`ZAVOD_IMG_YES_DRIVE_V1`). TEST Vera читает эту папку в Asset Resolve (`ZAVOD_HIST_MEDIA_FOLDER_V1`). Правда/Отношения media — позже.
 
 **Дима, 2026-12-19 — TEST Vera шорт:** картинки ищутся **отдельно** банком «Картинка». В ворке **TEST — History Short Vera** поиск картинок **выключить** (Pexels, Commons, Wikipedia, lastchance, LLM-планёр стока). Шорт только раскладывает уже одобренные `prep_r{ROW}__*` из `Хистори media` по сценам. Нет своих кадров → FAIL, чужой сток не подставлять. LIVE History `03` этим решением не трогать. Маркер: `ZAVOD_VERA_SHORT_PREP_ONLY_V1`.
