@@ -3,6 +3,7 @@
 ## 2026-12-20
 
 - **Дима:** первый кадр шорта = обложка книги с хуком. Подготовка на TEST Vera. Канон: `docs/history-zavod/visual/BOOK-COVER-HOOK.md`. Маркер `ZAVOD_BOOK_COVER_HOOK_V1`. Live n8n не меняла, рендер не запускала.
+- Паста банка и кнопок лежит в `notes/2026-12-20-book-cover-paste/`. В live не вставляла.
 
 ## 2026-12-19
 
