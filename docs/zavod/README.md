@@ -20,6 +20,6 @@ History подробно: `docs/history-zavod/README.md`.
 ## Сейчас в работе
 
 - TEST Vera Short: картинки ищет банк отдельно. Шорт берёт только одобренные `prep_r{ROW}__*` из Drive `Хистори media`.
-- Первый кадр шорта: обложка книги с хуком. В меню **Картинка** кнопка `обложка хистори` (`docs/history-zavod/visual/BOOK-COVER-HOOK.md`). Подготовка на TEST Vera.
+- Первый кадр шорта: обложка книги с хуком. В меню **Картинка** кнопка `книга хистори` (`docs/history-zavod/visual/BOOK-COVER-HOOK.md`). Подготовка на TEST Vera.
 - LIVE History `03 - History Short` этими решениями не трогать.
 - Рендер и любой запуск ворка — только после явного «да» Димы.
