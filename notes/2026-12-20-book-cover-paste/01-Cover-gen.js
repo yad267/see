@@ -1,7 +1,7 @@
 // ZAVOD_BOOK_COVER_HOOK_V1 — обложка без букв: OpenRouter Recraft free → иначе флаг на Fal
 // Credentials на ноде: OpenRouter Header (httpHeaderAuth) + Google Drive account
 const j = $input.first().json || {};
-if (j.none) return [{ json: j }];
+if (j.none) return [{ json: { ...j, cover_ok: true, cover_skip: 'none' } }];
 
 const channel = String(j.img_channel || $('Config').first().json.img_channel || 'history').toLowerCase();
 if (!['history', 'hist', 'хистори'].includes(channel)) {
