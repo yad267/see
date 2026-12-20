@@ -17,6 +17,7 @@
 | крестоносцы / Иерусалим 1099 | modern farm, Almansa Spain costumes, 18th-c redcoats | `Siege of Jerusalem 1099 crusaders medieval manuscript miniature` |
 | хрустальн* черепа / crystal skull | damascus steel, bloomery, bessemer (ложный `сталь` внутри «Хрустальные») | `British Museum crystal skull` / `Mitchell-Hedges crystal skull` |
 | Роанок / Croatoan / Северная Каролина | Gilgamesh, Mesopotamia, Noah ark (ложный `ной` внутри «Северной») | `Roanoke colony Croatoan John White map 1587` |
+| Oak Island / остров Оук, Новая Шотландия | Royal Oak Schoolhouse, Vancouver Island; Las Piñas при запросе coconut fiber | `Oak Island Nova Scotia Money Pit` / `Oak Island 1931 dig photograph` |
 
 ## Маркеры кода (live)
 
