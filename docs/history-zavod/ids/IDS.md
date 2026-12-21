@@ -59,3 +59,4 @@
 | `ZAVOD_COVER_HTTP_V1` | Обложка: OpenRouter и Drive через ноды с credential |
 | `ZAVOD_KEEP_BANK_EN_V1` | Повторный банк не обнуляет уже готовый английский текст |
 | `ZAVOD_COVER_TITLE_V1` | В Telegram у обложки понятное русское название и что на картинке |
+| `ZAVOD_HS_ROW_PICK_V1` | В боте номер строки или ОК запускает History short / TEST Vera |
