@@ -58,3 +58,4 @@
 | `ZAVOD_COVER_PICK_NEW_V1` | `книга хистори` берёт первую `новая`, не перескакивает `partial` |
 | `ZAVOD_COVER_HTTP_V1` | Обложка: OpenRouter и Drive через ноды с credential |
 | `ZAVOD_KEEP_BANK_EN_V1` | Повторный банк не обнуляет уже готовый английский текст |
+| `ZAVOD_COVER_TITLE_V1` | В Telegram у обложки понятное русское название и что на картинке |
