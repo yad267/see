@@ -21,5 +21,6 @@
 | Обложка сразу уходит в Fal | Cover gen в Code node: `this.getCredentials is not a function` | OpenRouter и загрузка превью — HTTP/Drive ноды с credential (`ZAVOD_COVER_HTTP_V1`) |
 | Шорт падает сразу после захвата, строка остаётся `в работе` | Telegram `TG: захват Vera` оборвал соединение и остановил весь прогон | нода повторяет отправку и при ошибке идёт дальше (`ZAVOD_TG_CLAIM_CONTINUE_V1`); строку без ролика вернуть в `новая` |
 | Тест Vera сразу собрал ролик без обложки | раньше кнопка стартовала Short | теперь Тест Vera = обложка; ролик — `ролик вера` (`ZAVOD_VERA_COVER_ON_LAUNCH_V1`) |
+| После Да на обложку нет кадров | раньше хистори жали отдельно | после Да Buttons сам стартует банк хистори (`ZAVOD_VERA_CHAIN_HIST_V1`) |
 
 Английский тост Cursor «Couldn't resubmit… images…» — **не** n8n, протухшие вложения чата.
