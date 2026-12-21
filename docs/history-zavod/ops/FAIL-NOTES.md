@@ -16,5 +16,8 @@
 | Asset Resolve снова «найдено 0» после правки `trashed = false` | Code node в task runner зовёт `helpers.httpRequest` без токена Drive, Google отвечает 403, `catch` глотает ошибку | список обложки и кадров читают HTTP-ноды `Drive bank cover` и `Drive bank frames` с credential `Google Drive account` (`ZAVOD_DRIVE_HTTP_LIST_V1`) |
 | Следующий запуск берёт другую строку | падение `Asset Resolve` не снимает `claimedRows`, строка `новая` пропускается 40 минут | `ZAVOD_NEW_ROW_NOT_BLOCKED_BY_CLAIM_V1`: статус `новая` замок не прячет |
 | Сценарий есть, ролика нет, строка застряла | склад писал `сценарий готов`, а шорт берёт только `новая` | TEST Vera после сценария пишет `новая`; готовые сценарий, EN и триггеры повторно не переписывает (`ZAVOD_SCRIPT_READY_STAYS_NEW_V1`, `ZAVOD_KEEP_READY_TEXT_COLS_V1`) |
+| Каждое Да пишет `prep_r{ROW}__01__` | Buttons читали Drive из Code node без токена и не видели уже лежащие файлы | список читает HTTP-нода `Drive list existing`, номер = max+1 (`ZAVOD_PREP_SEQ_HTTP_V1`) |
+| `книга хистори` берёт не ту строку | Pick row прятал `partial`, хотя на листе строка ещё `новая` и обложки нет | для `cover_only` банк берёт первую `новая` (`ZAVOD_COVER_PICK_NEW_V1`) |
+| Обложка сразу уходит в Fal | Cover gen в Code node: `this.getCredentials is not a function` | OpenRouter и загрузка превью — HTTP/Drive ноды с credential (`ZAVOD_COVER_HTTP_V1`) |
 
 Английский тост Cursor «Couldn't resubmit… images…» — **не** n8n, протухшие вложения чата.

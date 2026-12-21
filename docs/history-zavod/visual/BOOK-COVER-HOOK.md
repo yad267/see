@@ -75,8 +75,10 @@
 
 ## Имя файла
 
-Сейчас Buttons ставит порядковый номер по числу уже лежащих `prep_r{ROW}__*`.  
+Buttons ставит следующий номер кадра как max уже лежащих `prep_r{ROW}__NN__` + 1. Список Drive читает HTTP-нода с credential, не Code node (`ZAVOD_PREP_SEQ_HTTP_V1`).  
 Для обложки нужен номер **`00`**, иначе Drive `orderBy: name` не поставит её первым кадром.
+
+`книга хистори` берёт первую строку `новая` на `history short VERA`, даже если поиск кадров этой темы уже был `partial` (`ZAVOD_COVER_PICK_NEW_V1`). Генерация обложки: HTTP OpenRouter, при пустом ответе — Fal. Превью кладёт нода Google Drive (`ZAVOD_COVER_HTTP_V1`).
 
 ## Генерация
 

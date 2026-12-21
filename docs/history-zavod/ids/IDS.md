@@ -54,3 +54,7 @@
 | `ZAVOD_NO_AUTO_RENDER_V1` | запрет автозапуска рендера |
 | `ZAVOD_IMG_AUTO_SCRIPT_V1` | Bank: нет сценария → сам пишет RU в склад и ищет кадры |
 | `ZAVOD_BOOK_COVER_HOOK_V1` | Первый кадр шорта = обложка книги; хук сверху, не внутри генерации |
+| `ZAVOD_PREP_SEQ_HTTP_V1` | Да нумерует кадр max+1; список Drive читает HTTP-нода Buttons |
+| `ZAVOD_COVER_PICK_NEW_V1` | `книга хистори` берёт первую `новая`, не перескакивает `partial` |
+| `ZAVOD_COVER_HTTP_V1` | Обложка: OpenRouter и Drive через ноды с credential |
+| `ZAVOD_KEEP_BANK_EN_V1` | Повторный банк не обнуляет уже готовый английский текст |
