@@ -15,5 +15,6 @@
 | Asset Resolve пишет «найдено 0», а файлы в Drive есть | запрос `trashed=false` даёт 400, ошибка глотается | в TEST Vera фильтр `trashed = false` (`ZAVOD_DRIVE_TRASHED_SPACE_V1`) |
 | Asset Resolve снова «найдено 0» после правки `trashed = false` | Code node в task runner зовёт `helpers.httpRequest` без токена Drive, Google отвечает 403, `catch` глотает ошибку | список обложки и кадров читают HTTP-ноды `Drive bank cover` и `Drive bank frames` с credential `Google Drive account` (`ZAVOD_DRIVE_HTTP_LIST_V1`) |
 | Следующий запуск берёт другую строку | падение `Asset Resolve` не снимает `claimedRows`, строка `новая` пропускается 40 минут | `ZAVOD_NEW_ROW_NOT_BLOCKED_BY_CLAIM_V1`: статус `новая` замок не прячет |
+| Сценарий есть, ролика нет, строка застряла | склад писал `сценарий готов`, а шорт берёт только `новая` | TEST Vera после сценария пишет `новая`; готовые сценарий, EN и триггеры повторно не переписывает (`ZAVOD_SCRIPT_READY_STAYS_NEW_V1`, `ZAVOD_KEEP_READY_TEXT_COLS_V1`) |
 
 Английский тост Cursor «Couldn't resubmit… images…» — **не** n8n, протухшие вложения чата.
