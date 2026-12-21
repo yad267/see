@@ -48,6 +48,8 @@ FAIL-ветки: сценарий / кадры → `Склад: FAIL *` на **S
 
 Маркер `ZAVOD_HS_ROW_PICK_V1`. Сам рендер по-прежнему только после действия Димы в боте.
 
+TEST Vera: сообщение в Telegram после захвата строки не должно останавливать сборку. Если Telegram оборвался, нода повторяет отправку и шорт идёт дальше (`ZAVOD_TG_CLAIM_CONTINUE_V1`).
+
 ## Паритет с Long
 
 Те же маркеры визуала: lexicon, cache seed, LLM plan, tartaria named, brain visual.  

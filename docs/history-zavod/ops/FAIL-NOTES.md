@@ -19,5 +19,6 @@
 | Каждое Да пишет `prep_r{ROW}__01__` | Buttons читали Drive из Code node без токена и не видели уже лежащие файлы | список читает HTTP-нода `Drive list existing`, номер = max+1 (`ZAVOD_PREP_SEQ_HTTP_V1`) |
 | `книга хистори` берёт не ту строку | Pick row прятал `partial`, хотя на листе строка ещё `новая` и обложки нет | для `cover_only` банк берёт первую `новая` (`ZAVOD_COVER_PICK_NEW_V1`) |
 | Обложка сразу уходит в Fal | Cover gen в Code node: `this.getCredentials is not a function` | OpenRouter и загрузка превью — HTTP/Drive ноды с credential (`ZAVOD_COVER_HTTP_V1`) |
+| Шорт падает сразу после захвата, строка остаётся `в работе` | Telegram `TG: захват Vera` оборвал соединение и остановил весь прогон | нода повторяет отправку и при ошибке идёт дальше (`ZAVOD_TG_CLAIM_CONTINUE_V1`); строку без ролика вернуть в `новая` |
 
 Английский тост Cursor «Couldn't resubmit… images…» — **не** n8n, протухшие вложения чата.
