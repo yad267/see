@@ -62,3 +62,4 @@
 | `ZAVOD_HS_ROW_PICK_V1` | В боте номер строки или ОК запускает History short / TEST Vera |
 | `ZAVOD_COVER_FIRST_V1` | TEST Vera: обложка книги всегда первый кадр ролика |
 | `ZAVOD_TG_CLAIM_CONTINUE_V1` | Сбой Telegram после захвата не останавливает TEST Vera |
+| `ZAVOD_VERA_COVER_ON_LAUNCH_V1` | Тест Vera → обложка строки; ролик — «ролик вера» |
