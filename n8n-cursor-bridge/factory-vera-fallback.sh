@@ -37,7 +37,10 @@ claude -p "$PROMPT" \
     "mcp__claude_ai_Yad26ai_MCP__publish_workflow" \
     "mcp__claude_ai_Yad26ai_MCP__validate_workflow" \
     "mcp__claude_ai_Yad26ai_MCP__get_instance_context" \
+    "mcp__claude_ai_Google_Sheets__get_spreadsheet" \
     "mcp__claude_ai_Google_Sheets__get_values" \
+    "mcp__claude_ai_Google_Sheets__update_values" \
+    "mcp__claude_ai_Google_Sheets__append_values" \
     "mcp__claude_ai_Google_Drive__search_files" \
     "mcp__claude_ai_Google_Drive__list_file_revisions" \
   --output-format text

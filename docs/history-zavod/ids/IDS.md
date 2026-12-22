@@ -22,6 +22,8 @@
 | Лист склада шортов | **history short** (gid `1929431735`) LIVE |
 | Лист TEST Vera | **history short VERA** (gid `1241390441`) |
 | Таймлайн TEST Vera | **Таймлайн VERA** (gid `156025356`) |
+| Эталон правил шорта | **not force short rules** (gid `833486047`) |
+| Словарь непроверенного | **not force short dict** (gid `1972595926`) |
 | Кэш EN-запросов | **Кэш переводов** |
 | Config завода | **Завод Config** |
 | Credential Sheets | `AKTC3anfDqVEHBle` (googleApi SA) |
