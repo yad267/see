@@ -13,7 +13,9 @@ docs/history-zavod/
 ├── pipeline/
 │   ├── SHORT.md              ← 03 History Short
 │   ├── LONG.md               ← 05 History Long
-│   └── SCHEMA.md             ← дерево + mermaid (схема)
+│   ├── SCHEMA.md             ← дерево + mermaid (схема)
+│   ├── RESEARCH-GATE.md      ← исследование до сценария
+│   └── FFMPEG-ROW16.md       ← строка 16: новый контур FFmpeg
 ├── warehouse/
 │   ├── SHORT-HISTORY-SHEET.md← склад тем Short History
 │   └── STATUSES.md           ← статусы строк

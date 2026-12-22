@@ -18,6 +18,8 @@
 | не запускай сама / монитор | `ops/` |
 | новый ID ворка / папки Drive | `ids/IDS.md` |
 | как течёт пайплайн | `pipeline/` + canvas |
+| исследование темы до сценария | `pipeline/RESEARCH-GATE.md` |
+| строка 16, контур FFmpeg | `pipeline/FFMPEG-ROW16.md` |
 
 ## Порядок чтения при задаче
 
