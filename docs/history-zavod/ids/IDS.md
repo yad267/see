@@ -64,3 +64,4 @@
 | `ZAVOD_TG_CLAIM_CONTINUE_V1` | Сбой Telegram после захвата не останавливает TEST Vera |
 | `ZAVOD_VERA_COVER_ON_LAUNCH_V1` | Тест Vera → обложка строки; ролик — «ролик вера» |
 | `ZAVOD_VERA_CHAIN_HIST_V1` | После Да на обложку сразу поиск кадров хистори |
+| `ZAVOD_VERA_COVER_MORE_V1` | На обложке Да / Нет / ЕЩЁ; ЕЩЁ делает следующую картинку той же строки |
