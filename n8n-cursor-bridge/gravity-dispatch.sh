@@ -58,7 +58,7 @@ fi
 # Передаём промпт через base64, чтобы кавычки/кириллица не ломались в SSH.
 B64="$(printf '%s' "$PROMPT" | base64 | tr -d '\n')"
 
-# На сервере: сначала agy, при квоте Antigravity или 429 — DeepSeek.
+# На сервере: agy, при квоте — DeepSeek для текста или Вера для инструментов.
 ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=12 \
   "${USER}@${HOST}" \
   "bash /root/n8n-cursor-bridge/factory-agy-dispatch.sh $(printf '%q' "$CHANNEL") $(printf '%q' "$TIMEOUT") $(printf '%q' "$SKIP_FLAG") $(printf '%q' "$B64")"
