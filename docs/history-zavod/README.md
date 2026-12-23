@@ -15,6 +15,7 @@ docs/history-zavod/
 │   ├── LONG.md               ← 05 History Long
 │   ├── SCHEMA.md             ← дерево + mermaid (схема)
 │   ├── RESEARCH-GATE.md      ← исследование до сценария
+│   ├── SCRIPT-CORE-FOUR.md   ← ядро ролика: четыре фразы и кадр к фразе
 │   └── FFMPEG-ROW16.md       ← строка 16: новый контур FFmpeg
 ├── warehouse/
 │   ├── SHORT-HISTORY-SHEET.md← склад тем Short History

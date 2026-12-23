@@ -19,6 +19,7 @@
 | новый ID ворка / папки Drive | `ids/IDS.md` |
 | как течёт пайплайн | `pipeline/` + canvas |
 | исследование темы до сценария | `pipeline/RESEARCH-GATE.md` |
+| ядро ролика / четыре фразы / кадр к фразе | `pipeline/SCRIPT-CORE-FOUR.md` |
 | эталон правил шорта / допиши | лист Second Brain `not force short rules` |
 | словарь непроверенного | лист Second Brain `not force short dict` |
 | строка 16, контур FFmpeg | `pipeline/FFMPEG-ROW16.md` |
