@@ -41,6 +41,7 @@ claude -p "$PROMPT" \
     "mcp__claude_ai_Google_Sheets__get_values" \
     "mcp__claude_ai_Google_Sheets__update_values" \
     "mcp__claude_ai_Google_Sheets__append_values" \
+    "mcp__claude_ai_Google_Sheets__update_spreadsheet" \
     "mcp__claude_ai_Google_Drive__search_files" \
     "mcp__claude_ai_Google_Drive__list_file_revisions" \
   --output-format text
