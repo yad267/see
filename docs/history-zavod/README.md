@@ -29,6 +29,7 @@ docs/history-zavod/
 ├── ops/
 │   ├── NO-AUTO-RENDER.md     ← рендер только после «да»
 │   ├── MONITOR.md            ← zavod-run-watch / repair
+│   ├── VERA-TEST-LOGS.md     ← логи Тест Vera: ошибки, путь, лист, прогоны
 │   ├── CHANNEL-QUEUE-BTN.md  ← TG кнопка «Очередь» YT/TikTok
 │   └── FAIL-NOTES.md         ← типовые FAIL
 └── CHANGELOG.md              ← решения по датам
