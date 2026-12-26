@@ -23,6 +23,7 @@
 | эталон правил шорта / допиши | лист Second Brain `not force short rules` |
 | словарь непроверенного | лист Second Brain `not force short dict` |
 | строка 16, контур FFmpeg | `pipeline/FFMPEG-ROW16.md` |
+| рабочий эталон TEST Vera, ещё не LIVE | `pipeline/TEST-VERA-ETALON.md` |
 
 ## Порядок чтения при задаче
 

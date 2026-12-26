@@ -13,6 +13,7 @@ docs/history-zavod/
 │   └── IDS.md                ← workflow / sheet / Drive / маркеры
 ├── pipeline/
 │   ├── SHORT.md              ← 03 History Short
+│   ├── TEST-VERA-ETALON.md   ← рабочий эталон TEST Vera, ещё не LIVE
 │   ├── LONG.md               ← 05 History Long
 │   ├── SCHEMA.md             ← дерево + mermaid (схема)
 │   ├── RESEARCH-GATE.md      ← исследование до сценария
