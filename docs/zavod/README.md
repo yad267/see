@@ -19,7 +19,7 @@ History подробно: `docs/history-zavod/README.md`.
 
 ## Сейчас в работе
 
-- TEST Vera Short: картинки ищет банк отдельно. Шорт берёт только одобренные `prep_r{ROW}__*` из Drive `Хистори media`.
+- TEST Vera Short: картинки ищет банк отдельно. Шорт берёт только одобренные `prep_r{ROW}__*` из Drive `Хистори media`. Новый чат TEST Vera сначала читает `docs/history-zavod/ТЕСТ-ВЕРА-ХИСТОРИ.md`.
 - Первый кадр шорта: обложка книги с хуком. Под обложкой **Да / Нет / ЕЩЁ**; ЕЩЁ делает следующую картинку. Канон: `docs/history-zavod/visual/BOOK-COVER-HOOK.md`. Подготовка на TEST Vera.
 - Строка 16: новый контур с нуля под FFmpeg, сначала исследование темы. Канон: `docs/history-zavod/pipeline/FFMPEG-ROW16.md`. Живой TEST Vera этим решением не переключён.
 - LIVE History `03 - History Short` этими решениями не трогать.

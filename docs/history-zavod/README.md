@@ -7,6 +7,7 @@
 ```
 docs/history-zavod/
 ├── README.md                 ← ты здесь (вход)
+├── ТЕСТ-ВЕРА-ХИСТОРИ.md      ← вход нового чата TEST Vera, читать первым
 ├── 00-HOW-TO-USE.md          ← как Марина обязана пользоваться
 ├── ids/
 │   └── IDS.md                ← workflow / sheet / Drive / маркеры
