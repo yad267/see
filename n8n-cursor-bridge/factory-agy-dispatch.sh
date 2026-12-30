@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Запуск чата завода на сервере.
-# Antigravity основной. Если квота или 429:
-#   текст без инструментов → DeepSeek
+# Antigravity основной. Если он не ответил — квота, 429, отказ в разрешении,
+# пустой вывод или ошибка:
+#   текст без инструментов → DeepSeek → OpenRouter → Вера
 #   правка n8n, запуск, файлы, Sheets, Drive → Вера
-# Если DeepSeek не ответил, текстовая задача тоже уходит Вере.
 set -uo pipefail
 
 CHANNEL="${1:-}"
@@ -24,8 +24,41 @@ needs_tools() {
     'n8n|воркфлоу|workflow|ворк |нод|запуск|запусти|рендер|прогон|sheet|таблиц|drive|диск|файл|патч|publish|execution|mcp|telegram|строк|облож|картин|исследован|банк|openrouter|credential|webhook|retry|почин|правк|залей|заливай'
 }
 
+agy_failed() {
+  local text="$1"
+  local code="$2"
+  if [[ "$code" -ne 0 ]]; then
+    return 0
+  fi
+  if [[ -z "${text// }" ]]; then
+    return 0
+  fi
+  printf '%s' "$text" | grep -Eqi \
+    'Individual quota reached|RESOURCE_EXHAUSTED|quota reached|error_code.: ?429|"code": ?429|no output produced|headless mode cannot prompt|auto-denied|permission check failed|user denied permission'
+}
+
 run_vera() {
   printf '%s' "$PROMPT" | bash /root/n8n-cursor-bridge/factory-vera-fallback.sh
+}
+
+run_text_model() {
+  local script="$1"
+  local out code err
+  err="$(mktemp)"
+  set +e
+  out="$(printf '%s' "$PROMPT" | python3 "$script" 2>"$err")"
+  code=$?
+  set -e
+  if [[ "$code" -eq 0 && -n "${out// }" ]]; then
+    rm -f "$err"
+    printf '%s\n' "$out"
+    return 0
+  fi
+  if [[ -s "$err" ]]; then
+    cat "$err" >&2
+  fi
+  rm -f "$err"
+  return 1
 }
 
 set +e
@@ -37,21 +70,18 @@ fi
 CODE=$?
 set -e
 
-if printf '%s' "$OUT" | grep -Eqi 'Individual quota reached|RESOURCE_EXHAUSTED|quota reached|error_code.: ?429|"code": ?429'; then
+if agy_failed "$OUT" "$CODE"; then
   printf '%s\n' "$OUT" >&2
   if needs_tools "$PROMPT"; then
     run_vera
     exit $?
   fi
-  set +e
-  DS_OUT="$(printf '%s' "$PROMPT" | python3 /root/n8n-cursor-bridge/factory-deepseek-fallback.py 2>&1)"
-  DS_CODE=$?
-  set -e
-  if [[ "$DS_CODE" -eq 0 && -n "${DS_OUT// }" ]]; then
-    printf '%s\n' "$DS_OUT"
+  if run_text_model /root/n8n-cursor-bridge/factory-deepseek-fallback.py; then
     exit 0
   fi
-  printf '%s\n' "$DS_OUT" >&2
+  if run_text_model /root/n8n-cursor-bridge/factory-openrouter-fallback.py; then
+    exit 0
+  fi
   run_vera
   exit $?
 fi
