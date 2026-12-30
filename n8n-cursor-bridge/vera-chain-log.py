@@ -29,8 +29,17 @@ WORKFLOWS = {
 SECRET_KEYS = re.compile(r"(token|secret|password|api[_-]?key|authorization|credential)", re.I)
 TEXT_KEYS = (
     "Тема", "тема", "тема/эпоха", "хук", "hook", "текст", "text", "сценарий",
-    "Сценарий", "сценарий_ru", "сценарий_en", "Статус", "status", "row", "row_number",
-    "Номер строки", "only_row", "video", "video_url", "url", "message", "error",
+    "Сценарий", "сценарий русский", "сценарий_ru", "английский сценарий", "сценарий_en",
+    "триггер картинки", "триггер", "Статус", "status", "row", "row_number",
+    "Номер строки", "only_row", "video", "video_url", "видео", "url", "message", "error",
+)
+# Шаги, которые Дима требует видеть в логе даже если прогон оборвался раньше.
+REQUIRED_STEPS = (
+    ("русский сценарий", ("сценарий русский", "Склад: сценарий")),
+    ("хук", ("хук", "hook", "Заголовок", "Save Short")),
+    ("английский сценарий", ("английский сценарий", "EN", "англ")),
+    ("триггер картинки", ("триггер", "триггер картинки")),
+    ("видео", ("Save Short", "видео", "video")),
 )
 
 
@@ -293,6 +302,18 @@ def main():
             broke = True
             reason = "прогон success, но после вебхука следующие ноды не выполнились"
         stop_dt = parse_db_time(stopped) or start_dt
+        seen_text = " ".join(line for _, line, _ in exec_lines)
+        for step_name, needles in REQUIRED_STEPS:
+            hit = any(needle.lower() in seen_text.lower() for needle in needles)
+            if hit:
+                continue
+            exec_lines.append((
+                stop_dt or datetime.min.replace(tzinfo=timezone.utc),
+                f"{stamp(stop_dt)} [VERA-CHAIN] exec={eid} workflow={name} row={exec_row or '-'} "
+                f"шаг={step_name} статус_ноды=не выполнен вход=нет выход=нет обрыв=да "
+                f"куда={last_node or '-'} причина={reason if broke else 'шаг в этом прогоне не выполнялся'}",
+                exec_row or "-",
+            ))
         exec_lines.append((
             stop_dt or datetime.min.replace(tzinfo=timezone.utc),
             f"{stamp(stop_dt)} [VERA-CHAIN] exec={eid} workflow={name} row={exec_row or '-'} "
