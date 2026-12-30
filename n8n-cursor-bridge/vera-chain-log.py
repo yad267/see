@@ -109,11 +109,34 @@ def item_jsons(runitem):
     return out
 
 
+ROW_KEYS = ("row_number", "row", "only_row", "Номер строки", "rowNumber")
+
+
+def row_in(obj, depth=0):
+    if depth > 5 or obj is None:
+        return ""
+    if isinstance(obj, dict):
+        for key in ROW_KEYS:
+            if obj.get(key) not in (None, ""):
+                return str(obj.get(key))
+        for key in ("body", "query", "json", "params", "data"):
+            found = row_in(obj.get(key), depth + 1)
+            if found:
+                return found
+        return ""
+    if isinstance(obj, list):
+        for item in obj[:6]:
+            found = row_in(item, depth + 1)
+            if found:
+                return found
+    return ""
+
+
 def row_of(items, fallback=""):
     for js in items:
-        for key in ("row_number", "row", "only_row", "Номер строки", "rowNumber"):
-            if js.get(key) not in (None, ""):
-                return str(js.get(key))
+        found = row_in(js)
+        if found:
+            return found
     return fallback
 
 
@@ -126,6 +149,10 @@ def summarize(items):
         for key, val in js.items():
             if SECRET_KEYS.search(str(key)):
                 parts.append(f"{key}=***")
+                continue
+            if isinstance(val, dict) and key in ("body", "query"):
+                nested = row_in(val)
+                parts.append(f"{key}.row={nested or '-'}")
                 continue
             if key not in TEXT_KEYS and not isinstance(val, (str, int, float, bool)):
                 continue
@@ -260,13 +287,18 @@ def main():
             end_text = short(end_reason.get("message") or json.dumps(end_reason, ensure_ascii=False), 240)
         elif end_reason:
             end_text = short(end_reason, 240)
+        broke = status not in ("success", "running", "waiting")
+        reason = end_text or status
+        if status == "success" and "webhook" in str(last_node).lower() and len(run_data) <= 1:
+            broke = True
+            reason = "прогон success, но после вебхука следующие ноды не выполнились"
         stop_dt = parse_db_time(stopped) or start_dt
         exec_lines.append((
             stop_dt or datetime.min.replace(tzinfo=timezone.utc),
             f"{stamp(stop_dt)} [VERA-CHAIN] exec={eid} workflow={name} row={exec_row or '-'} "
             f"шаг=конец прогона статус={status} последний={last_node or '-'} "
-            f"вход=- выход=- обрыв={'да' if status not in ('success', 'running', 'waiting') else 'нет'} "
-            f"куда=лист/файл причина={end_text or status}",
+            f"вход=- выход=- обрыв={'да' if broke else 'нет'} "
+            f"куда={last_node or 'лист/файл'} причина={reason}",
             exec_row or "-",
         ))
         for when, line, row in exec_lines:
