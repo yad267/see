@@ -18,6 +18,7 @@ docs/history-zavod/
 │   ├── SCHEMA.md             ← дерево + mermaid (схема)
 │   ├── RESEARCH-GATE.md      ← исследование до сценария
 │   ├── SCRIPT-CORE-FOUR.md   ← ядро ролика: четыре фразы и кадр к фразе
+│   ├── VERA-LONG-SCRIPT.md   ← сценарий «Вера лонг хистори»: рассказ, не перечень дат
 │   └── FFMPEG-ROW16.md       ← строка 16: новый контур FFmpeg
 ├── warehouse/
 │   ├── SHORT-HISTORY-SHEET.md← склад тем Short History
@@ -42,5 +43,6 @@ docs/history-zavod/
 - `zavod-visual-search` — медиа из сценария
 - `zavod-no-auto-render` — запрет авторендера
 - `zavod-tg-ux` — кнопки/копирование в TG
+- `vera-long-script` — сценарий «Вера лонг хистори»: рассказ, не перечень дат
 
 Canvas-схема (визуал в Cursor): см. чат / Store — «History Short+Long pipeline».
