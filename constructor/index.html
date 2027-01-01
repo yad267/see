@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор штампов (прототип)</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f3ea; color: #222; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  h1 { grid-column: 1 / -1; font-size: 22px; margin: 0; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .controls { max-height: calc(100vh - 72px); overflow: auto; padding-right: 4px; }
+  .preview { position: sticky; top: 12px; }
+  .preview h2 { font-size: 15px; margin: 0 0 8px; }
+  label { display: block; font-size: 13px; color: #555; margin-top: 10px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 7px; font-size: 14px; border: 1px solid #ccc; border-radius: 6px; margin-top: 3px; }
+  textarea { height: 72px; font-family: system-ui, sans-serif; }
+  button { margin-top: 10px; padding: 8px 14px; font-size: 14px; border: 0; border-radius: 6px; background: #222; color: #fff; cursor: pointer; }
+  button:disabled { background: #bbb; cursor: not-allowed; }
+  button.sec { background: #e6e1d3; color: #222; }
+  button.del { background: #b00020; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: #888; }
+  .pitch { font-size: 13px; margin-top: 8px; }
+  .err { color: #b00020; font-size: 13px; min-height: 18px; margin-top: 8px; white-space: pre-line; }
+  #stage { width: 100%; height: auto; touch-action: none; user-select: none; background: #fff; border-radius: 8px; }
+  .item { cursor: move; }
+  .list button { display: block; width: 100%; text-align: left; background: #f1eee6; color: #222; margin-top: 6px; }
+  .list button.on { background: #222; color: #fff; }
+  .tabs button { background: #f1eee6; color: #222; }
+  .tabs button.on { background: #222; color: #fff; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #999; display: inline-block; }
+  .inkbtn { background: #f1eee6; color: #222; display: inline-flex; gap: 6px; align-items: center; }
+  .inkbtn.on { background: #222; color: #fff; }
+  .gallery { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .gallery button { margin: 0; padding: 4px; background: #f1eee6; color: #222; }
+  .gallery button.on { outline: 2px solid #222; }
+  .gallery svg { width: 100%; height: 54px; display: block; }
+  .rules { font-size: 13px; line-height: 1.4; }
+  .rules ul { margin: 6px 0 0 18px; padding: 0; }
+  .locked { font-size: 14px; margin-top: 8px; }
+  @media (max-width: 800px) {
+    .wrap { grid-template-columns: 1fr; }
+    .controls { max-height: none; overflow: visible; }
+    .preview { position: static; order: -1; }
+    h1 { order: -2; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Конструктор штампов (прототип)</h1>
+
+  <div class="col controls">
+    <div class="card rules">
+      <b>Что можно и что нельзя</b>
+      <ul>
+        <li>Можно выбрать только форму штампа, слова из списков слотов и значок из списка.</li>
+        <li>Нельзя вписать свой текст, бренд, имя, ругательство или слова как у служебных штампов.</li>
+        <li>Если нужна своя фраза, напишите владельцу. Позже это же скажет бот: можно ставить или нет.</li>
+        <li>Цвет печати выбирается только из цветов, которые видны на изделии.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <label>Коллекция
+        <select id="colSelect"></select>
+      </label>
+      <div class="pitch" id="pitch"></div>
+      <div class="hint" style="margin-top:10px">Штамп. Нажмите картинку — форма сразу сменится на макете. Слоты сначала пустые.</div>
+      <div class="gallery" id="stampGallery"></div>
+      <select id="tplSelect" hidden></select>
+      <button id="addBtn" class="sec" type="button">Добавить ещё один штамп</button>
+      <label>Верхняя дуга
+        <select id="slot-top" data-slot="top"></select>
+      </label>
+      <label>Подзаголовок
+        <select id="slot-sub" data-slot="sub"></select>
+      </label>
+      <label>Центр в рамке
+        <select id="slot-center" data-slot="center"></select>
+      </label>
+      <label>Дата
+        <select id="slot-date" data-slot="date"></select>
+      </label>
+      <label>Мелкая строка
+        <select id="slot-small" data-slot="small"></select>
+      </label>
+      <label>Нижняя дуга
+        <select id="slot-bottom" data-slot="bottom"></select>
+      </label>
+      <label>Верхний значок
+        <select id="icon-top"></select>
+      </label>
+      <label>Нижний значок
+        <select id="icon-bottom"></select>
+      </label>
+      <div class="hint">Свой текст не вводится. Слово берётся только из списка слота. Значок берётся только из списка значков. Пустой список оставляет слот пустым.</div>
+      <label>Как поставить надпись
+        <select id="writeMode">
+          <option value="circle">По кругу</option>
+          <option value="arc" selected>По дуге</option>
+          <option value="straight">Прямо</option>
+        </select>
+      </label>
+      <button id="addTextBtn" class="sec" type="button">Добавить надпись из списка</button>
+      <div class="hint" id="countHint"></div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="card">
+      <div class="row tabs" id="sideTabs">
+        <button type="button" data-side="front">Перед</button>
+        <button type="button" data-side="back">Спина</button>
+        <button type="button" data-side="shoulders" id="shoulderTab" hidden>Плечи</button>
+      </div>
+      <label class="row" style="margin-top:8px">
+        <input type="checkbox" id="shoulderChk" style="width:auto"> Плечи — необязательная зона
+      </label>
+      <label>Цвет изделия
+        <select id="shirtColor"></select>
+      </label>
+      <div class="hint">Цвет текста выбирается только из короткого списка, который виден на этом цвете.</div>
+      <div class="row" id="inkPreview"></div>
+    </div>
+
+    <div class="card" id="editor"></div>
+
+    <div class="card">
+      <div class="err" id="errors"></div>
+      <div class="hint" id="note"></div>
+      <div class="row">
+        <button id="downloadBtn" type="button" disabled>Скачать PNG этой зоны</button>
+        <span class="hint">Прозрачный фон, 3600 пикселей по ширине. Пунктир пустых слотов в файл не попадает.</span>
+      </div>
+      <div class="hint" style="margin-top:10px">Данные заказа:</div>
+      <textarea id="orderJson" readonly></textarea>
+    </div>
+  </div>
+
+  <div class="col preview">
+    <div class="card">
+      <h2 id="previewTitle">Макет · Перед</h2>
+      <svg id="stage" viewBox="0 0 600 660" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+</div>
+
+<script>
+const BLOCKED = [
+  'fuck', 'shit', 'bitch', 'nazi', 'hitler',
+  'entry', 'customs', 'immigration', 'border', 'visa', 'departed', 'arrived',
+  'deport', 'kicked out', 'official', 'passport', 'flight no',
+  'instagram', 'tiktok', 'facebook', 'disney'
+];
+
+const FIELDS = ['top', 'sub', 'center', 'date', 'small', 'bottom'];
+const LIMITS = { top: 24, sub: 28, center: 18, date: 10, small: 34, bottom: 34 };
+const DATE_RE = /^\d{2}\.\d{2}\.\d{4}$/;
+const MAX_STAMPS = 6;
+const MAX_TEXTS = 4;
+
+const ZONES = {
+  front: { x: 170, y: 188, w: 260, h: 390, title: 'Перед' },
+  back: { x: 170, y: 150, w: 260, h: 430, title: 'Спина' },
+  shoulders: { x: 96, y: 72, w: 408, h: 118, title: 'Плечи' }
+};
+
+const SYMBOLS = [
+  { id: 'none', name: 'Без значка' },
+  { id: 'plane', name: 'Самолёт' },
+  { id: 'walk', name: 'Пешеход' },
+  { id: 'palm', name: 'Пальма' },
+  { id: 'suitcase', name: 'Чемодан' },
+  { id: 'sun', name: 'Солнце' },
+  { id: 'mountain', name: 'Горы' },
+  { id: 'pin', name: 'Метка места' },
+  { id: 'camera', name: 'Фотоаппарат' },
+  { id: 'gift', name: 'Подарок' },
+  { id: 'wifi', name: 'Вайфай выключен' },
+  { id: 'chat', name: 'Чат выключен' },
+  { id: 'phone', name: 'Телефон выключен' },
+  { id: 'battery', name: 'Батарея' },
+  { id: 'clock', name: 'Часы' },
+  { id: 'coffee', name: 'Кофе' },
+  { id: 'moon', name: 'Луна' },
+  { id: 'crown', name: 'Корона' }
+];
+
+const SLOT_WORDS = {
+  top: ['USA', 'CALIFORNIA', 'TEXAS', 'JAPAN', 'ITALY', 'OUTSIDE', 'REAL WORLD'],
+  sub: ['I WAS HERE', 'NO REGRETS', 'FINALLY LEFT', 'SURVIVED', 'TIME TRAVELER'],
+  center: ['NEW YORK', 'LOS ANGELES', 'CHICAGO', 'TOKYO', 'LONDON', 'GROUP CHAT', 'THE ALGORITHM'],
+  date: ['15.08.2025', '02.01.2033', '24.12.2025', '26.12.2026', '01.01.2030'],
+  small: ['TRAVEL SOUVENIR', 'STILL LOST', 'STATUS: CONFUSED', 'REPLY: NEVER', 'BATTERY: 1%'],
+  bottom: ['SOUVENIR STAMP', 'REASON: ESCAPING REALITY', 'MAYBE LATER', 'REPLY LATER', 'STATUS: UNPLUGGED']
+};
+
+const TEMPLATES = [
+  { id: 'travel-blue', name: 'Путешествия · синий (1 срез)', shape: 'cut1', ink: '#2a2d6a', topIcon: 'plane', bottomIcon: 'none', style: 'stamp', layout: 'souvenir', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
+  { id: 'travel-red', name: 'Путешествия · красный (6 сторон)', shape: 'hex', ink: '#b3202a', topIcon: 'none', bottomIcon: 'clock', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
+  { id: 'travel-green', name: 'Путешествия · зелёный (4 среза)', shape: 'cut4', ink: '#1f6b3a', topIcon: 'crown', bottomIcon: 'none', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
+  { id: 'detox-green', name: 'Детокс · зелёный (4 среза)', shape: 'cut4', ink: '#1f6b3a', topIcon: 'none', bottomIcon: 'chat', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
+  { id: 'detox-red', name: 'Детокс · красный (6 сторон)', shape: 'hex', ink: '#b3202a', topIcon: 'none', bottomIcon: 'battery', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' }
+];
+
+const COLLECTIONS = [
+  {
+    id: 'travel',
+    name: 'Путешествия',
+    pitch: 'Подарочный штамп про поездку по США. Слова и значок выбираются из списков.',
+    style: 'stamp',
+    prefer: ['#1f3a7a', '#b3202a', '#1f6b3a'],
+    phrases: [
+      { name: 'NEW YORK', top: 'USA', sub: 'I WAS HERE', center: 'NEW YORK', date: '', small: '', bottom: '' },
+      { name: 'LOS ANGELES', top: 'USA', sub: 'I WAS HERE', center: 'LOS ANGELES', date: '', small: '', bottom: '' }
+    ]
+  },
+  {
+    id: 'humor',
+    name: 'Прикольный подарок',
+    pitch: 'Шутливый штамп себе или в подарок. Слова и значок выбираются из списков.',
+    style: 'bold',
+    prefer: ['#1f3a7a', '#b3202a', '#1f6b3a'],
+    phrases: [
+      { name: 'ESCAPED / DOOMSCROLLING', top: 'ESCAPED', sub: '', center: 'DOOMSCROLLING', date: '', small: '', bottom: '', bottomIcon: 'wifi' },
+      { name: 'SURVIVED / GROUP CHAT', top: 'SURVIVED', sub: '', center: 'GROUP CHAT', date: '', small: '', bottom: '', bottomIcon: 'chat' },
+      { name: 'NOT AT WORK', top: '', sub: '', center: 'NOT AT WORK', date: '', small: '', bottom: '', bottomIcon: 'battery' },
+      { name: 'TIME TRAVELER / 2033', top: 'TIME TRAVELER', sub: '', center: '2033', date: '02.01.2033', small: '', bottom: '', bottomIcon: 'clock' }
+    ]
+  },
+  {
+    id: 'detox',
+    name: 'Детокс',
+    pitch: 'Пустая рамка штампа. Слова и значок выбираются из списков.',
+    style: 'stamp',
+    prefer: ['#1f6b3a', '#b3202a', '#111111'],
+    phrases: [
+      { name: 'GROUP CHAT', top: '', sub: '', center: 'GROUP CHAT', date: '', small: '', bottom: '' },
+      { name: 'THE ALGORITHM', top: '', sub: '', center: 'THE ALGORITHM', date: '', small: '', bottom: '' }
+    ]
+  },
+  {
+    id: 'minimal',
+    name: 'Минимализм и смысл',
+    pitch: 'одежда для тех, кто ценит тишину и своё время',
+    style: 'thin',
+    prefer: ['#111111', '#1f3a7a', '#2c2f33'],
+    phrases: [
+      { name: 'NON-REFUNDABLE / REAL LIFE', top: 'NON-REFUNDABLE', sub: 'QUIET HOURS', center: 'REAL LIFE', date: '', small: '', bottom: '' },
+      { name: 'WHERE ARE YOU? / RIGHT HERE', top: 'WHERE ARE YOU?', sub: '', center: 'RIGHT HERE', date: '', small: '', bottom: '' },
+      { name: 'TIME IS CURRENCY', top: '', sub: '', center: 'TIME IS CURRENCY', date: '', small: '', bottom: '' },
+      { name: 'OFFLINE / RECLAIMED', top: 'OFFLINE', sub: '', center: 'RECLAIMED', date: '', small: '', bottom: '' }
+    ]
+  }
+];
+
+const PRODUCTS = [
+  { name: 'Белая', hex: '#ffffff' },
+  { name: 'Молочный', hex: '#f4efe4' },
+  { name: 'Бежевая', hex: '#e9e2cf' },
+  { name: 'Жёлтая', hex: '#f2c230' },
+  { name: 'Шалфей', hex: '#9caf88' },
+  { name: 'Графит', hex: '#3a3d42' },
+  { name: 'Чёрная', hex: '#1a1a1a' },
+  { name: 'Тёмно-синяя', hex: '#1d2a44' },
+  { name: 'Бордовая', hex: '#8b1e2a' },
+  { name: 'Тёмно-зелёная', hex: '#2f4f3a' }
+];
+
+const INK_POOL = [
+  { name: 'Чёрный', hex: '#111111' },
+  { name: 'Белый', hex: '#ffffff' },
+  { name: 'Тёмно-синий', hex: '#1f3a7a' },
+  { name: 'Красный', hex: '#b3202a' },
+  { name: 'Зелёный', hex: '#1f6b3a' },
+  { name: 'Графит', hex: '#2c2f33' }
+];
+
+let product = PRODUCTS[0].hex;
+let collectionId = 'travel';
+let writeMode = 'arc';
+let side = 'front';
+let shouldersOn = false;
+let items = [];
+let selectedId = null;
+let counter = 0;
+const stage = document.getElementById('stage');
+
+function escapeXml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+}
+
+function relLum(hex) {
+  const lin = [1, 3, 5].map(i => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+function contrastRatio(a, b) {
+  const L1 = relLum(a), L2 = relLum(b);
+  const hi = Math.max(L1, L2), lo = Math.min(L1, L2);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function recommendedInks(bg, prefer) {
+  const ranked = INK_POOL.map(c => ({ ...c, ratio: contrastRatio(c.hex, bg) }))
+    .sort((a, b) => b.ratio - a.ratio);
+  let list = ranked.filter(c => c.ratio >= 4.5);
+  if (!list.length) list = ranked.filter(c => c.ratio >= 3);
+  if (!list.length) list = ranked.slice(0, 1);
+  if (prefer && prefer.length) {
+    const pref = list.filter(c => prefer.includes(c.hex));
+    const rest = list.filter(c => !prefer.includes(c.hex));
+    list = pref.concat(rest);
+  }
+  return list;
+}
+
+function currentCollection() {
+  return COLLECTIONS.find(c => c.id === collectionId) || COLLECTIONS[0];
+}
+
+function pickInk(prefer) {
+  const list = recommendedInks(product, prefer || currentCollection().prefer);
+  return list[0].hex;
+}
+
+function inkOk(hex) {
+  return recommendedInks(product, null).some(c => c.hex === hex);
+}
+
+function apothem(shape, r) {
+  if (shape === 'cut4') return Math.round(r * 0.91);
+  const n = shape === 'hex' ? 6 : shape === 'oct' ? 8 : 64;
+  return r * Math.cos(Math.PI / n);
+}
+
+function shapePoints(shape, r) {
+  const sides = shape === 'round' ? 72 : shape === 'hex' ? 6 : 8;
+  const pts = [];
+  for (let i = 0; i < sides; i++) {
+    const a = (Math.PI * 2 * i) / sides - Math.PI / 2;
+    pts.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1));
+  }
+  return pts.join(' ');
+}
+
+function cut4Path(r, cut) {
+  const c = Math.min(cut, r - 1);
+  const x = Math.sqrt(Math.max(0, r * r - c * c));
+  const n = v => v.toFixed(1);
+  return `M ${n(-x)} ${n(-c)} L ${n(x)} ${n(-c)} A ${n(r)} ${n(r)} 0 0 1 ${n(c)} ${n(-x)} L ${n(c)} ${n(x)} A ${n(r)} ${n(r)} 0 0 1 ${n(x)} ${n(c)} L ${n(-x)} ${n(c)} A ${n(r)} ${n(r)} 0 0 1 ${n(-c)} ${n(x)} L ${n(-c)} ${n(-x)} A ${n(r)} ${n(r)} 0 0 1 ${n(-x)} ${n(-c)} Z`;
+}
+
+function shapeOutline(shape, r, ink, width) {
+  if (shape === 'cut4') {
+    return `<path d="${cut4Path(r, Math.round(r * 0.91))}" fill="none" stroke="${ink}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  return `<polygon points="${shapePoints(shape === 'cut1' ? 'round' : shape, r)}" fill="none" stroke="${ink}" stroke-width="${width}"/>`;
+}
+
+function fit(text, base, maxW, weight, spacing) {
+  const sample = String(text || '');
+  const ctx = fit.ctx || (fit.ctx = document.createElement('canvas').getContext('2d'));
+  let size = base;
+  while (size > 8) {
+    ctx.font = `${weight || 700} ${size}px Arial, sans-serif`;
+    const width = ctx.measureText(sample).width + (spacing || 0) * Math.max(0, sample.length - 1);
+    if (width <= maxW) break;
+    size = Math.round((size - 0.4) * 10) / 10;
+  }
+  return size;
+}
+
+function arcPath(r, span, top) {
+  const b0 = -span / 2, b1 = span / 2;
+  const x0 = r * Math.sin(b0), y0 = (top ? -1 : 1) * r * Math.cos(b0);
+  const x1 = r * Math.sin(b1), y1 = (top ? -1 : 1) * r * Math.cos(b1);
+  const large = span > Math.PI ? 1 : 0;
+  const sweep = top ? 1 : 0;
+  return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+
+function styleOf(st) {
+  if (st.style === 'thin') return { outer: 3.2, inner: 1.3, weight: 500 };
+  if (st.style === 'bold') return { outer: 8, inner: 3, weight: 800 };
+  return { outer: 6, inner: 2.2, weight: 700 };
+}
+
+function layoutOf(shape) {
+  const outer = shape === 'cut4' ? 142 : 140;
+  const innerR = shape === 'hex' ? 112 : shape === 'oct' ? 116 : shape === 'cut4' ? 130 : 124;
+  const safe = apothem(shape, innerR) - 12;
+  if (shape === 'round') {
+    return { outer, innerR, topR: 96, botR: 108, span: 2.6, topBase: 22, botBase: 14, centerBase: 28, boxW: 186, safe, dateY: 40, smallY: 56, iconY: 76 };
+  }
+  if (shape === 'hex') {
+    return { outer, innerR, topR: 74, botR: 90, span: 1.22, topBase: 16, botBase: 12, centerBase: 20, boxW: 148, safe, dateY: 34, smallY: 48, iconY: 60 };
+  }
+  if (shape === 'cut4') {
+    return { outer, innerR, topR: 90, botR: 102, span: 1.85, topBase: 18, botBase: 13, centerBase: 24, boxW: 168, safe, dateY: 38, smallY: 54, iconY: 70 };
+  }
+  return { outer, innerR, topR: 82, botR: 96, span: 1.4, topBase: 16, botBase: 12, centerBase: 22, boxW: 164, safe, dateY: 36, smallY: 50, iconY: 64 };
+}
+
+function stampIconSvg(kind, ink, y, scale) {
+  if (!kind || kind === 'none') return '';
+  const s = scale || 1;
+  const t = `translate(0 ${y}) scale(${s})`;
+  const line = `fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+  const solid = `fill="${ink}" stroke="none"`;
+  if (kind === 'plane') return `<path transform="${t}" ${solid} d="M0,-12.2 C1.5,-12.2 2.1,-10.4 1.8,-8.2 L1.5,-2.2 L11.2,1.1 C12,1.4 12,2.6 11.1,2.8 L1.7,1.2 L1.3,7.2 L4.6,9.4 L4.6,10.8 L0,9.4 L-4.6,10.8 L-4.6,9.4 L-1.3,7.2 L-1.7,1.2 L-11.1,2.8 C-12,2.6 -12,1.4 -11.2,1.1 L-1.5,-2.2 L-1.8,-8.2 C-2.1,-10.4 -1.5,-12.2 0,-12.2 Z"/>`;
+  if (kind === 'walk') return `<g transform="${t}" ${solid}><circle cx="1.1" cy="-9.2" r="2.5"/><path d="M-3.6,-6.2 C-5.4,-5.8 -6.2,-3.6 -5.2,-1.8 C-4.4,-0.4 -2.6,-0.2 -1.6,-1.4 L-0.4,-5.2 C-1.2,-6.2 -2.4,-6.6 -3.6,-6.2 Z"/><path d="M-0.2,-6.4 C1.8,-6.8 3.4,-5.2 3.2,-3.2 L2.2,1.6 L4.8,3.2 C5.6,3.7 5.4,5 4.4,5.1 L1.2,3.4 L-0.6,8.8 C-1,10.2 -2.8,10 -2.8,8.4 L-0.8,1.8 L-2.6,0.2 C-3.6,-0.7 -3.2,-2.4 -1.8,-2.6 L0.6,-5.4 Z"/><path d="M1.4,2.2 L5.6,8.6 C6.3,9.8 4.8,11 3.8,9.8 L0.2,4.2 Z"/></g>`;
+  if (kind === 'palm') return `<g transform="${t}" ${solid}><path d="M-1.1,11.4 C-2.6,6.4 -1.8,1.2 -0.2,-3.6 C1.2,1.4 1.8,6.6 1.5,11.4 Z"/><path d="M0.1,-3.2 C-2.6,-7.8 -7.2,-10.2 -11.4,-8.4 C-8.4,-8.8 -5.2,-6.6 -2.2,-3.4 Z"/><path d="M0.2,-3.6 C-1.2,-8.8 -0.4,-12.2 2.2,-12.6 C2.6,-9.4 1.8,-6.2 0.8,-3.6 Z"/><path d="M0.4,-3.2 C3.8,-8.2 8.2,-10 11.6,-8 C8.4,-8.6 5.2,-6.4 2.2,-3.2 Z"/><path d="M-0.2,-2.4 C-5.2,-4.2 -9.8,-2.2 -12.2,1.8 C-8.8,-0.8 -4.8,-1.6 -1.2,-1.2 Z"/><path d="M0.8,-2.4 C5.6,-4 10,-2 12.2,2 C8.8,-0.6 4.8,-1.4 1.4,-1 Z"/><path d="M-0.4,-2.8 C-4.8,-6.8 -8.8,-6.2 -10.6,-3.2 C-7.6,-4.8 -4.2,-4.4 -1.4,-2.6 Z"/><path d="M0.6,-2.8 C4.8,-6.6 8.8,-6 10.8,-3 C7.8,-4.6 4.4,-4.2 1.6,-2.4 Z"/></g>`;
+  if (kind === 'suitcase') return `<g transform="${t}" ${line}><rect x="-9.2" y="-5.2" width="18.4" height="14.2" rx="2.2"/><path d="M-3.4,-5.2 V-8.2 H3.4 V-5.2"/><path d="M-5.6,-5.2 V9 M5.6,-5.2 V9"/><path d="M-9.2,1.2 H9.2"/></g>`;
+  if (kind === 'sun') return `<g transform="${t}" ${line}><circle r="4.6"/><path d="M0,-10.2 V-7.4 M0,7.4 V10.2 M-10.2,0 H-7.4 M7.4,0 H10.2 M-7.2,-7.2 L-5.2,-5.2 M5.2,5.2 L7.2,7.2 M7.2,-7.2 L5.2,-5.2 M-5.2,5.2 L-7.2,7.2"/></g>`;
+  if (kind === 'mountain') return `<g transform="${t}" ${line}><path d="M-11.2,8.2 L-3.4,-7.4 L1.2,0.6 L5.2,-4.2 L11.2,8.2 Z"/><path d="M-6.2,-1.6 L-3.4,-7.4 L-0.8,-2.8"/><path d="M3.2,-1.2 L5.2,-4.2 L7.4,-0.4"/></g>`;
+  if (kind === 'pin') return `<g transform="${t}" ${line}><path d="M0,11.2 C-7.4,2.6 -7.6,-3.2 0,-8.6 C7.6,-3.2 7.4,2.6 0,11.2 Z"/><circle cx="0" cy="-2.2" r="2.5"/></g>`;
+  if (kind === 'camera') return `<path transform="${t}" ${solid} fill-rule="evenodd" d="M-10.6,-3.2 H-6.3 L-4.6,-6.8 H3.8 L5.5,-3.2 H10.6 C11.3,-3.2 11.7,-2.7 11.7,-2 V7.5 C11.7,8.3 11.2,8.8 10.4,8.8 H-10.4 C-11.2,8.8 -11.7,8.3 -11.7,7.5 V-2 C-11.7,-2.7 -11.3,-3.2 -10.6,-3.2 Z M-4.2,2.4 A4.2 4.2 0 1 0 4.2,2.4 A4.2 4.2 0 1 0 -4.2,2.4 Z M-2.15,2.4 A2.15 2.15 0 1 0 2.15,2.4 A2.15 2.15 0 1 0 -2.15,2.4 Z M6.1,-1.3 A0.85 0.85 0 1 0 7.8,-1.3 A0.85 0.85 0 1 0 6.1,-1.3 Z"/>`;
+  if (kind === 'gift') return `<g transform="${t}" ${line}><rect x="-8.6" y="-1.4" width="17.2" height="11.2" rx="1.2"/><path d="M-8.6,2.4 H8.6 M0,-1.4 V9.8"/><path d="M0,-1.4 C-5.6,-1.6 -6.4,-7.2 -2.4,-6.4 C-0.4,-6 0,-3.2 0,-1.4 C0,-3.2 0.4,-6 2.4,-6.4 C6.4,-7.2 5.6,-1.6 0,-1.4 Z"/></g>`;
+  if (kind === 'wifi') return `<g transform="${t}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"><path d="M-9.4,-1.2 A12.4 12.4 0 0 1 9.4,-1.2"/><path d="M-6.2,2.4 A8 8 0 0 1 6.2,2.4"/><path d="M-3,5.6 A4 4 0 0 1 3,5.6"/><circle cx="0" cy="8.4" r="1.3" fill="${ink}" stroke="none"/><path d="M-9.6,8.6 L9.2,-8.2" stroke-width="2.2"/></g>`;
+  if (kind === 'chat') return `<g transform="${t}" ${line}><path d="M-10.2,-6.4 H8.6 C9.8,-6.4 10.4,-5.6 10.4,-4.4 V3.2 C10.4,4.4 9.6,5.2 8.4,5.2 H1.2 L-3.4,9.2 V5.2 H-8.4 C-9.6,5.2 -10.2,4.4 -10.2,3.2 Z"/><path d="M-9.4,-8.2 L9.6,8.4" stroke-width="2.1"/></g>`;
+  if (kind === 'phone') return `<g transform="${t}" ${line}><rect x="-5.4" y="-10.4" width="10.8" height="20.8" rx="2.2"/><path d="M-1.8,-8.2 H1.8"/><circle cx="0" cy="7.6" r="0.8" fill="${ink}" stroke="none"/><path d="M-8.2,8.6 L8.2,-8.6" stroke-width="2.1"/></g>`;
+  if (kind === 'battery') return `<g transform="${t}" ${line}><rect x="-10.2" y="-5.2" width="18.2" height="10.4" rx="2"/><path d="M8.2,-2.2 H10.4 V2.2 H8.2"/><rect x="-7.6" y="-2.8" width="4.2" height="5.6" rx="0.6" fill="${ink}" stroke="none"/></g>`;
+  if (kind === 'clock') return `<g transform="${t}" ${line}><circle r="10"/><path d="M0,-8.2 V-6.4 M0,6.4 V8.2 M-8.2,0 H-6.4 M6.4,0 H8.2"/><path d="M0,0 V-5.2 M0,0 L4.2,2.2"/></g>`;
+  if (kind === 'coffee') return `<g transform="${t}" ${solid}><path d="M-7.4,-3.2 H5.2 V5.4 C5.2,8.2 3.4,9.6 0.8,9.6 H-3 C-5.6,9.6 -7.4,8.2 -7.4,5.4 Z"/><path d="M5.2,-1.2 H7.4 C9.4,-1.2 10.4,0.4 10.4,2.2 C10.4,4 9.4,5.6 7.4,5.6 H5.2 V3.8 H7.2 C7.8,3.8 8.2,3.2 8.2,2.2 C8.2,1.2 7.8,0.6 7.2,0.6 H5.2 Z"/><path d="M-4.2,-5.4 C-5.2,-7.2 -4.2,-8.8 -3.2,-10.2" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M-0.4,-5.4 C-1.4,-7.2 -0.4,-8.8 0.6,-10.2" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/><path d="M3.2,-5.4 C2.2,-7.2 3.2,-8.8 4.2,-10.2" fill="none" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/></g>`;
+  if (kind === 'moon') return `<path transform="${t}" ${solid} d="M5.99,-6.72 A9 9 0 1 0 5.99,6.72 A7.2 7.2 0 1 1 5.99,-6.72 Z"/>`;
+  if (kind === 'crown') return `<g transform="${t}" ${solid}><circle cx="-8.6" cy="-5.4" r="1.5"/><circle cx="0" cy="-8.2" r="1.6"/><circle cx="8.6" cy="-5.4" r="1.5"/><path d="M-10.2,4.4 L-8.6,-3.6 L-4.2,0.6 L0,-6.4 L4.2,0.6 L8.6,-3.6 L10.2,4.4 Z"/><rect x="-9.6" y="5.4" width="19.2" height="2.8" rx="0.6"/></g>`;
+  return '';
+}
+
+function topIconSvg(kind, ink, y, scale) {
+  return stampIconSvg(kind, ink, y, scale == null ? 1.65 : scale);
+}
+
+function bottomIconSvg(kind, ink, y, scale) {
+  return stampIconSvg(kind, ink, y, scale == null ? 1.65 : scale);
+}
+
+function starPoly(cx, cy, r, rot = 0) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + rot + i * Math.PI / 5;
+    const rr = i % 2 === 0 ? r : r * 0.42;
+    pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1));
+  }
+  return pts.join(' ');
+}
+
+function cutCirclePath(r, cutY) {
+  const x = Math.sqrt(Math.max(0, r * r - cutY * cutY));
+  return `M ${(-x).toFixed(1)} ${cutY} A ${r} ${r} 0 1 1 ${x.toFixed(1)} ${cutY} Z`;
+}
+
+function wornFilter(id) {
+  return `
+    <filter id="worn-${id}" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed="4" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="0.18" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.34" numOctaves="3" seed="8" result="blot"/>
+      <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 21.2 -16.05" result="blotHoles"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.55" numOctaves="3" seed="12" result="fine"/>
+      <feColorMatrix in="fine" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 13.8 -11.15" result="fineHoles"/>
+      <feTurbulence type="fractalNoise" baseFrequency="2.35" numOctaves="2" seed="19" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 10.6 -8.55" result="grainHoles"/>
+      <feTurbulence type="turbulence" baseFrequency="0.05 1.05" numOctaves="2" seed="5" result="scratch"/>
+      <feColorMatrix in="scratch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 18.2 -14.6" result="scratchHoles"/>
+      <feComposite in="blotHoles" in2="fineHoles" operator="over" result="holesA"/>
+      <feComposite in="holesA" in2="grainHoles" operator="over" result="holesB"/>
+      <feComposite in="holesB" in2="scratchHoles" operator="over" result="holes"/>
+      <feComposite in="rough" in2="holes" operator="out"/>
+    </filter>`;
+}
+
+function slotVal(st, key) {
+  return String(st[key] || '').trim();
+}
+
+function souvenirStamp(st, ink, forPrint) {
+  const id = st.id;
+  const top = slotVal(st, 'top');
+  const sub = slotVal(st, 'sub');
+  const center = slotVal(st, 'center');
+  const date = slotVal(st, 'date');
+  const small = slotVal(st, 'small');
+  const bottom = slotVal(st, 'bottom');
+  const hasBotIcon = !!(st.bottomIcon && st.bottomIcon !== 'none');
+  const lowerBusy = hasBotIcon && !!(small || bottom);
+  const smallY = lowerBusy ? 84 : 86;
+  const bottomY = lowerBusy ? 97 : 106;
+  const botIconY = lowerBusy ? 112 : 96;
+  const botIconScale = lowerBusy ? 0.58 : 1.2;
+  const smallSize = small ? fit(small, lowerBusy ? 11 : 13.4, 132, 700, 0.4) : 0;
+  const bottomSize = bottom ? fit(bottom, lowerBusy ? 11 : 14.4, 128, 700, 0.4) : 0;
+  const centerSize = center ? fit(center, 28, 124, 700, 1.1) : 0;
+  const guide = forPrint ? 'fill="none" stroke="none"' : `fill="none" stroke="${ink}" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.35"`;
+  const outer = cutCirclePath(148, 128);
+  const inner = cutCirclePath(136, 117);
+  const stampFont = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+  const ringR = 100;
+  const gap = 26;
+  const ringHalf = Math.sqrt(ringR * ringR - gap * gap);
+  const ringTop = `M ${(-ringHalf).toFixed(1)} ${(-gap).toFixed(1)} A ${ringR} ${ringR} 0 0 1 ${ringHalf.toFixed(1)} ${(-gap).toFixed(1)}`;
+  const divY = 68;
+  const ringX = Math.sqrt(Math.max(0, ringR * ringR - divY * divY));
+  const ringBotL = `M ${(-ringHalf).toFixed(1)} ${gap.toFixed(1)} A ${ringR} ${ringR} 0 0 0 ${(-ringX).toFixed(1)} ${divY}`;
+  const ringBotR = `M ${ringHalf.toFixed(1)} ${gap.toFixed(1)} A ${ringR} ${ringR} 0 0 1 ${ringX.toFixed(1)} ${divY}`;
+  return `
+    <defs>${wornFilter(id)}</defs>
+    <g filter="url(#worn-${id})" fill="${ink}" stroke="${ink}">
+      <path d="${outer}" fill="none" stroke-width="7.8" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${inner}" fill="none" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path id="fr-${id}" d="M -78.8 -72.9 A 108.8 108.8 0 0 1 78.8 -72.9" ${top ? 'fill="none" stroke="none"' : guide}/>
+      ${top ? `<text font-family="${stampFont}" font-size="35.3" font-weight="700" letter-spacing="-0.28" fill="${ink}" stroke="none" text-anchor="middle"><textPath href="#fr-${id}" startOffset="50%">${escapeXml(top)}</textPath></text>` : ''}
+      <polygon points="${starPoly(-87.1, -80.0, 9.88, 0.42)}" stroke="none"/>
+      <polygon points="${starPoly(87.1, -80.0, 9.88, -0.46)}" stroke="none"/>
+      <path d="${ringTop}" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="${ringBotL}" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="${ringBotR}" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      ${stampIconSvg(st.topIcon == null || st.topIcon === '' ? 'plane' : st.topIcon, ink, -72, 2.1)}
+      ${sub ? `<text x="0" y="-32" font-family="${stampFont}" font-size="10.6" font-weight="600" fill="${ink}" stroke="none" text-anchor="middle">${escapeXml(sub)}</text>` : `<line x1="-46" y1="-32" x2="46" y2="-32" ${guide}/>`}
+      <path d="M -124 -10 H -90 V 22 H -124" fill="none" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M -118 6 H -98" fill="none" stroke-width="2.3" stroke-linecap="round"/>
+      <polygon points="-94,6 -103,1.6 -103,10.4" stroke="none"/>
+      <path d="M 124 -10 H 90 V 22 H 124" fill="none" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M 118 6 H 98" fill="none" stroke-width="2.3" stroke-linecap="round"/>
+      <polygon points="94,6 103,1.6 103,10.4" stroke="none"/>
+      <rect x="-74" y="-18" width="148" height="50" rx="11" ry="11" fill="none" stroke-width="3.15"/>
+      ${center ? `<text x="0" y="16" font-family="${stampFont}" font-size="${centerSize}" font-weight="700" letter-spacing="1.1" fill="${ink}" stroke="none" text-anchor="middle">${escapeXml(center)}</text>` : ''}
+      ${date ? `<text x="0" y="52" font-family="${stampFont}" font-size="18.5" font-weight="600" letter-spacing="0.4" fill="${ink}" stroke="none" text-anchor="middle">${escapeXml(date)}</text>` : `<line x1="-36" y1="52" x2="36" y2="52" ${guide}/>`}
+      <line x1="-120" y1="${divY}" x2="120" y2="${divY}" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="${starPoly(-92, 84, 6.6)}" stroke="none"/>
+      <polygon points="${starPoly(92, 84, 6.6)}" stroke="none"/>
+      ${small ? `<text x="0" y="${smallY}" font-family="${stampFont}" font-size="${smallSize}" font-weight="700" letter-spacing="0.4" fill="${ink}" stroke="none" text-anchor="middle">${escapeXml(small)}</text>` : (hasBotIcon ? '' : `<line x1="-52" y1="88" x2="52" y2="88" ${guide}/>`)}
+      ${bottom ? `<text x="0" y="${bottomY}" font-family="${stampFont}" font-size="${bottomSize}" font-weight="700" letter-spacing="0.4" fill="${ink}" stroke="none" text-anchor="middle">${escapeXml(bottom)}</text>` : (hasBotIcon ? '' : `<line x1="-58" y1="107" x2="58" y2="107" ${guide}/>`)}
+      ${stampIconSvg(st.bottomIcon, ink, botIconY, botIconScale)}
+    </g>`;
+}
+
+function stampInner(st, ink, forPrint) {
+  if (st.tpl === 'travel-blue' || st.layout === 'souvenir') return souvenirStamp(st, ink, forPrint);
+  const t = escapeXml, id = st.id;
+  const lay = layoutOf(st.shape === 'cut1' ? 'round' : st.shape);
+  const look = styleOf(st);
+  const cut4 = st.shape === 'cut4';
+  const worn = cut4 && !String(id).startsWith('g-');
+  const top = slotVal(st, 'top');
+  const bottom = slotVal(st, 'bottom');
+  const center = slotVal(st, 'center');
+  const date = slotVal(st, 'date');
+  const small = slotVal(st, 'small');
+  const sub = slotVal(st, 'sub');
+  const arcW = lay.topR * lay.span * 0.9;
+  const botW = lay.botR * lay.span * 0.9;
+  const fTop = top ? fit(top, lay.topBase, Math.min(arcW, lay.safe * 1.6), look.weight, 0) : 0;
+  const fBottom = bottom ? fit(bottom, lay.botBase, Math.min(botW, lay.safe * 1.6), look.weight, 0) : 0;
+  const fCenter = center ? fit(center, lay.centerBase, lay.boxW - 22, look.weight, 0) : 0;
+  const fDate = date ? fit(date, 16, lay.boxW - 24, look.weight, 0) : 0;
+  const fSmall = small ? fit(small, 11, lay.boxW - 28, look.weight, 0) : 0;
+  const fSub = sub ? fit(sub, 13, lay.boxW - 24, look.weight, 0) : 0;
+  const bottomKind = st.bottomIcon;
+  let topIconY = -lay.topR + 16;
+  let topIconScale = 1.65;
+  if (top) { topIconY = -lay.topR + 20; topIconScale = 1.25; }
+  if (sub) { topIconY = top ? -50 : -54; topIconScale = top ? 0.92 : 1.15; }
+  let botIconY = lay.iconY;
+  let botIconScale = 1.65;
+  if (small || bottom) { botIconY = lay.iconY + 8; botIconScale = 0.95; }
+  const boxH = 44;
+  const guide = forPrint ? 'fill="none" stroke="none"' : `fill="none" stroke="${ink}" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.35"`;
+  const stars = cut4 ? `
+      <polygon points="${starPoly(-102, 4, 7.2)}" fill="${ink}" stroke="none"/>
+      <polygon points="${starPoly(102, 4, 7.2)}" fill="${ink}" stroke="none"/>` : '';
+  const outline = `
+    ${shapeOutline(st.shape, lay.outer, ink, look.outer)}
+    ${shapeOutline(st.shape, lay.innerR, ink, look.inner)}`;
+  return `
+    ${worn ? `<defs>${wornFilter(id)}</defs><g filter="url(#worn-${id})">` : ''}
+    ${outline}
+    ${stars}
+    <path id="a-${id}" d="${arcPath(lay.topR, lay.span, true)}" ${fTop ? 'fill="none"' : guide}/>
+    ${fTop ? `<text font-family="Arial, sans-serif" font-size="${fTop}" font-weight="${look.weight}" fill="${ink}" text-anchor="middle"><textPath href="#a-${id}" startOffset="50%">${t(top)}</textPath></text>` : ''}
+    <path id="b-${id}" d="${arcPath(lay.botR, lay.span, false)}" ${fBottom ? 'fill="none"' : guide}/>
+    ${fBottom ? `<text font-family="Arial, sans-serif" font-size="${fBottom}" font-weight="${look.weight}" fill="${ink}" text-anchor="middle"><textPath href="#b-${id}" startOffset="50%">${t(bottom)}</textPath></text>` : ''}
+    ${topIconSvg(st.topIcon, ink, topIconY, topIconScale)}
+    ${fSub ? `<text x="0" y="-30" font-family="Arial, sans-serif" font-size="${fSub}" font-weight="${look.weight}" fill="${ink}" text-anchor="middle">${t(sub)}</text>` : `<line x1="-40" y1="-30" x2="40" y2="-30" ${guide}/>`}
+    <rect x="${-lay.boxW / 2}" y="-22" width="${lay.boxW}" height="${boxH}" rx="8" fill="none" stroke="${ink}" stroke-width="${Math.max(2, look.inner + 0.8)}"/>
+    ${fCenter ? `<text x="0" y="6" font-family="Arial, sans-serif" font-size="${fCenter}" font-weight="${look.weight}" fill="${ink}" text-anchor="middle">${t(center)}</text>` : ''}
+    ${fDate ? `<text x="0" y="${lay.dateY}" font-family="Arial, sans-serif" font-size="${fDate}" fill="${ink}" text-anchor="middle">${t(date)}</text>` : `<line x1="-28" y1="${lay.dateY}" x2="28" y2="${lay.dateY}" ${guide}/>`}
+    ${fSmall ? `<text x="0" y="${lay.smallY}" font-family="Arial, sans-serif" font-size="${fSmall}" fill="${ink}" text-anchor="middle">${t(small)}</text>` : `<line x1="-42" y1="${lay.smallY}" x2="42" y2="${lay.smallY}" ${guide}/>`}
+    ${bottomIconSvg(bottomKind, ink, botIconY, botIconScale)}
+    ${worn ? '</g>' : ''}`;
+}
+
+function phraseLine(st) {
+  return [st.top, st.sub, st.center, st.date, st.small, st.bottom].map(v => String(v || '').trim()).filter(Boolean).join(' · ');
+}
+
+function frameWithPhrase(st, ink, mode) {
+  const look = styleOf(st);
+  const lay = layoutOf(st.shape);
+  const line = escapeXml(phraseLine(st) || '');
+  const id = st.id;
+  const frame = `
+    ${shapeOutline(st.shape, lay.outer, ink, look.outer)}
+    ${shapeOutline(st.shape, lay.innerR, ink, look.inner)}`;
+  if (mode === 'straight') {
+    const fs = fit(phraseLine(st), 18, lay.boxW + 20);
+    return `${frame}<text font-family="Arial, sans-serif" font-size="${fs}" font-weight="${look.weight}" fill="${ink}" text-anchor="middle">${line}</text>`;
+  }
+  const r = Math.max(48, lay.innerR - 28);
+  const fs = fit(phraseLine(st), 15, r * 5.4);
+  return `${frame}
+    <path id="c-${id}" d="M ${-r},0 A ${r},${r} 0 1 1 ${r},0 A ${r},${r} 0 1 1 ${-r},0" fill="none"/>
+    <text font-family="Arial, sans-serif" font-size="${fs}" font-weight="${look.weight}" fill="${ink}"><textPath href="#c-${id}" startOffset="0%">${line}</textPath></text>
+    <text x="0" y="6" font-family="Arial, sans-serif" font-size="${fit(st.center || st.top, 20, lay.boxW)}" font-weight="${look.weight}" fill="${ink}" text-anchor="middle">${escapeXml(st.center || st.top || '')}</text>`;
+}
+
+function textInner(tx, ink) {
+  const size = fit(tx.text, 28, 220);
+  const weight = tx.style === 'thin' ? 500 : 800;
+  const id = tx.id;
+  if (tx.mode === 'circle' || tx.mode === 'arc') {
+    const r = tx.mode === 'circle' ? 54 : 64;
+    const d = tx.mode === 'circle'
+      ? `M ${-r},0 A ${r},${r} 0 1 1 ${r},0 A ${r},${r} 0 1 1 ${-r},0`
+      : arcPath(r, 2.2, true);
+    const fs = fit(tx.text, tx.mode === 'circle' ? 16 : 20, tx.mode === 'circle' ? r * 5.2 : r * 2);
+    return `<path id="p-${id}" d="${d}" fill="none"/>
+      <text font-family="Arial, sans-serif" font-size="${fs}" font-weight="${weight}" fill="${ink}" text-anchor="middle"><textPath href="#p-${id}" startOffset="${tx.mode === 'circle' ? '0%' : '50%'}">${escapeXml(tx.text)}</textPath></text>`;
+  }
+  return `<text font-family="Arial, sans-serif" font-size="${size}" font-weight="${weight}" fill="${ink}" text-anchor="middle">${escapeXml(tx.text)}</text>`;
+}
+
+function itemRadius(it) {
+  if (it.kind === 'text') return (it.mode === 'straight' ? 36 : 70) * it.s;
+  return (140 + 4) * it.s;
+}
+
+function limitsFor(which) {
+  if (which === 'shoulders') return { min: 0.35, max: 0.55, def: 0.42 };
+  return { min: 0.72, max: 0.9, def: 0.86 };
+}
+
+function clampPos(it, x, y) {
+  const zone = ZONES[it.side];
+  const r = itemRadius({ ...it, s: it.s });
+  const minX = zone.x + r, maxX = zone.x + zone.w - r;
+  const minY = zone.y + r, maxY = zone.y + zone.h - r;
+  const loX = Math.min(minX, maxX), hiX = Math.max(minX, maxX);
+  const loY = Math.min(minY, maxY), hiY = Math.max(minY, maxY);
+  return [Math.min(Math.max(x, loX), hiX), Math.min(Math.max(y, loY), hiY)];
+}
+
+function zoneCenter(which) {
+  const z = ZONES[which];
+  return [z.x + z.w / 2, z.y + z.h * (which === 'shoulders' ? 0.5 : 0.42)];
+}
+
+function setNote(text) {
+  const el = document.getElementById('note');
+  el.textContent = text;
+  setTimeout(() => { if (el.textContent === text) el.textContent = ''; }, 4000);
+}
+
+function shirtPath(which) {
+  if (which === 'back') {
+    return 'M230,48 H370 L520,150 L470,210 L440,176 L440,620 L160,620 L160,176 L130,210 L80,150 L230,48 Z';
+  }
+  return 'M230,40 L280,60 Q300,80 320,60 L370,40 L520,150 L470,210 L440,180 L440,620 L160,620 L160,180 L130,210 L80,150 Z';
+}
+
+function renderStage() {
+  const zone = ZONES[side];
+  const body = items.filter(it => it.side === side).map(it => {
+    const graphic = it.kind === 'text' ? textInner(it, it.ink) : stampInner(it, it.ink);
+    return `<g class="item" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.r}) scale(${it.s})">${graphic}</g>`;
+  }).join('');
+  const shoulderGuides = side === 'shoulders'
+    ? `<rect x="110" y="86" width="150" height="78" fill="none" stroke="#bbb" stroke-dasharray="3 3"/><rect x="340" y="86" width="150" height="78" fill="none" stroke="#bbb" stroke-dasharray="3 3"/>`
+    : '';
+  stage.innerHTML = `
+    <path d="${shirtPath(side)}" fill="${product}" stroke="#888" stroke-width="2"/>
+    <rect x="${zone.x}" y="${zone.y}" width="${zone.w}" height="${zone.h}" fill="none" stroke="#999" stroke-dasharray="4 4"/>
+    <text x="${zone.x + 8}" y="${zone.y + 16}" font-size="13" fill="#666">${zone.title}</text>
+    ${shoulderGuides}
+    <g id="layer">${body}</g>`;
+}
+
+function textsOf(it) {
+  if (it.kind === 'text') return [it.text];
+  return FIELDS.map(k => it[k]);
+}
+
+function validateItem(it) {
+  const errs = [];
+  const bits = textsOf(it).map(v => String(v || '').trim());
+  if (it.kind === 'text' && bits.every(v => v === '')) errs.push(`${labelOf(it)}: нужна хотя бы одна надпись.`);
+  for (const text of bits) {
+    if (!text) continue;
+    const low = text.toLowerCase();
+    if (text.length > 34) errs.push(`${labelOf(it)}: строка длиннее 34 символов.`);
+    for (const bad of BLOCKED) {
+      if (low.includes(bad)) { errs.push(`${labelOf(it)}: запрещённое слово или фраза.`); break; }
+    }
+  }
+  if (it.kind === 'stamp' && String(it.date || '').trim() && !DATE_RE.test(String(it.date).trim())) {
+    errs.push(`${labelOf(it)}: дата в формате ДД.ММ.ГГГГ или пустое поле.`);
+  }
+  if (!inkOk(it.ink)) errs.push(`${labelOf(it)}: цвет текста не виден на этом изделии.`);
+  return errs;
+}
+
+function labelOf(it) {
+  return it.kind === 'text' ? `Надпись ${it.n}` : `Штамп ${it.n}`;
+}
+
+function allErrors() {
+  if (!items.length) return ['Добавьте штамп или надпись.'];
+  return items.flatMap(validateItem);
+}
+
+function renderList() {
+  const list = document.getElementById('list');
+  const sideName = { front: 'перед', back: 'спина', shoulders: 'плечи' };
+  list.innerHTML = items.map(it => {
+    const title = it.kind === 'text' ? it.text : (it.center || it.top || it.name || 'штамп');
+    return `<button type="button" class="${it.id === selectedId ? 'on' : ''}" data-id="${it.id}">${labelOf(it)} · ${sideName[it.side]}: ${escapeXml(title)}</button>`;
+  }).join('');
+  list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const it = items.find(s => s.id === b.dataset.id);
+    selectedId = it.id;
+    side = it.side;
+    if (side === 'shoulders') shouldersOn = true;
+    syncTabs();
+    refresh();
+  }));
+  const stamps = items.filter(it => it.kind === 'stamp').length;
+  const texts = items.filter(it => it.kind === 'text').length;
+  document.getElementById('countHint').textContent = `Штампов: ${stamps} из ${MAX_STAMPS}. Надписей: ${texts} из ${MAX_TEXTS}. Зона: ${ZONES[side].title}.`;
+  document.getElementById('addBtn').disabled = stamps >= MAX_STAMPS;
+  document.getElementById('addTextBtn').disabled = texts >= MAX_TEXTS;
+}
+
+function inkButtons(current) {
+  const list = recommendedInks(product, currentCollection().prefer);
+  return list.map(c => `<button type="button" class="inkbtn ${c.hex === current ? 'on' : ''}" data-ink="${c.hex}"><span class="swatch" style="background:${c.hex}"></span>${c.name}</button>`).join('');
+}
+
+function renderInkPreview() {
+  document.getElementById('inkPreview').innerHTML = inkButtons(pickInk());
+}
+
+function renderEditor() {
+  const ed = document.getElementById('editor');
+  const it = items.find(s => s.id === selectedId);
+  if (!it) { ed.innerHTML = '<div class="hint">Выберите штамп или надпись в списке.</div>'; return; }
+  const lim = limitsFor(it.side);
+  const zoneOpts = ['front', 'back'].concat(shouldersOn ? ['shoulders'] : []).map(k =>
+    `<option value="${k}" ${it.side === k ? 'selected' : ''}>${ZONES[k].title}</option>`).join('');
+  if (it.kind === 'text') {
+    ed.innerHTML = `
+      <div class="row" style="justify-content:space-between"><b>Надпись ${it.n}</b><button class="del" id="delBtn" type="button">Удалить</button></div>
+      <div class="locked"><b>Фраза:</b> ${escapeXml(it.text)}</div>
+      <div class="hint">Текст берётся только из списка готовых фраз.</div>
+      <label>Как поставить
+        <select id="txMode">
+          <option value="straight" ${it.mode === 'straight' ? 'selected' : ''}>Прямо</option>
+          <option value="arc" ${it.mode === 'arc' ? 'selected' : ''}>По дуге</option>
+          <option value="circle" ${it.mode === 'circle' ? 'selected' : ''}>По кругу</option>
+        </select>
+      </label>
+      <label>Зона<select id="sideSel">${zoneOpts}</select></label>
+      <div class="hint">Цвет из списка, который читается на изделии</div>
+      <div class="row" id="inkRow">${inkButtons(it.ink)}</div>
+      <label>Размер: <span id="sVal">${it.s.toFixed(2)}</span><input type="range" id="sRange" min="${lim.min}" max="${lim.max}" step="0.02" value="${it.s}"></label>
+      <label>Угол: <span id="rVal">${it.r}</span>°<input type="range" id="rRange" min="-180" max="180" step="1" value="${it.r}"></label>
+      <div class="hint">Надписи можно класть друг на друга.</div>`;
+    document.getElementById('txMode').addEventListener('change', e => { it.mode = e.target.value; writeMode = it.mode; document.getElementById('writeMode').value = it.mode; refresh(); });
+  } else {
+    ed.innerHTML = `
+      <div class="row" style="justify-content:space-between"><b>Штамп ${it.n}</b><button class="del" id="delBtn" type="button">Удалить</button></div>
+      <div class="locked"><b>Слоты:</b> ${escapeXml(phraseLine(it) || 'пусто')}</div>
+      <div class="hint">Поля руками не правятся. Слово слота выбирается только из списка слева.</div>
+      <label>Зона<select id="sideSel">${zoneOpts}</select></label>
+      <div class="hint">Цвет из списка, который читается на изделии</div>
+      <div class="row" id="inkRow">${inkButtons(it.ink)}</div>
+      <div class="hint">Верхний значок: ${escapeXml(symbolName(it.topIcon))}. Нижний значок: ${escapeXml(symbolName(it.bottomIcon))}.</div>
+      <label>Размер: <span id="sVal">${it.s.toFixed(2)}</span><input type="range" id="sRange" min="${lim.min}" max="${lim.max}" step="0.02" value="${it.s}"></label>
+      <label>Угол: <span id="rVal">${it.r}</span>°<input type="range" id="rRange" min="-180" max="180" step="1" value="${it.r}"></label>`;
+  }
+  document.getElementById('sideSel').addEventListener('change', e => {
+    it.side = e.target.value;
+    const next = limitsFor(it.side);
+    it.s = Math.min(next.max, Math.max(next.min, it.side === 'shoulders' ? next.def : it.s));
+    const c = zoneCenter(it.side);
+    [it.x, it.y] = clampPos(it, c[0], c[1]);
+    side = it.side;
+    syncTabs();
+    refresh();
+  });
+  ed.querySelectorAll('.inkbtn').forEach(btn => btn.addEventListener('click', () => {
+    it.ink = btn.dataset.ink; refresh();
+  }));
+  document.getElementById('sRange').addEventListener('input', e => {
+    it.s = parseFloat(e.target.value);
+    [it.x, it.y] = clampPos(it, it.x, it.y);
+    document.getElementById('sVal').textContent = it.s.toFixed(2);
+    refresh(false);
+  });
+  document.getElementById('rRange').addEventListener('input', e => {
+    it.r = parseInt(e.target.value, 10);
+    document.getElementById('rVal').textContent = it.r;
+    refresh(false);
+  });
+  document.getElementById('delBtn').addEventListener('click', () => {
+    items = items.filter(s => s.id !== it.id);
+    renumber();
+    selectedId = items.length ? items[items.length - 1].id : null;
+    refresh();
+  });
+}
+
+function renumber() {
+  let sn = 0, tn = 0;
+  items.forEach(it => { it.n = it.kind === 'text' ? ++tn : ++sn; });
+}
+
+function orderData() {
+  return {
+    productColor: product,
+    collection: collectionId,
+    shoulders: shouldersOn,
+    items: items.map(it => it.kind === 'text' ? {
+      kind: 'text', side: it.side, text: it.text, mode: it.mode, ink: it.ink,
+      scale: it.s, rotation: it.r, x: Math.round(it.x), y: Math.round(it.y)
+    } : {
+      kind: 'stamp', side: it.side, template: it.tpl, name: it.name, shape: it.shape,
+      ink: it.ink, scale: it.s, rotation: it.r, topIcon: it.topIcon || 'none', bottomIcon: it.bottomIcon || 'none', style: it.style,
+      x: Math.round(it.x), y: Math.round(it.y),
+      top: it.top, sub: it.sub, center: it.center, date: it.date, small: it.small, bottom: it.bottom
+    })
+  };
+}
+
+function refresh(full = true) {
+  renderStage();
+  renderList();
+  renderInkPreview();
+  renderGallery();
+  fillSlots();
+  if (full) renderEditor();
+  const errs = allErrors();
+  document.getElementById('errors').textContent = errs.join('\n');
+  document.getElementById('downloadBtn').disabled = errs.length > 0 || !items.some(it => it.side === side);
+  document.getElementById('orderJson').value = JSON.stringify(orderData(), null, 2);
+  document.querySelectorAll('#sideTabs button').forEach(b => b.classList.toggle('on', b.dataset.side === side));
+  document.getElementById('previewTitle').textContent = 'Макет · ' + ZONES[side].title;
+  document.getElementById('previewTitle').hidden = false;
+}
+
+function selectedStamp() {
+  const it = items.find(s => s.id === selectedId);
+  return it && it.kind === 'stamp' ? it : items.find(s => s.kind === 'stamp') || null;
+}
+
+function applyShape(tplId) {
+  document.getElementById('tplSelect').value = tplId;
+  const tpl = TEMPLATES.find(t => t.id === tplId);
+  const it = items.find(s => s.id === selectedId);
+  if (it && it.kind === 'stamp' && tpl) {
+    it.shape = tpl.shape;
+    it.tpl = tpl.id;
+    it.layout = tpl.layout || '';
+    it.name = tpl.name;
+    if (!symbolAllowed(it.topIcon)) it.topIcon = tpl.topIcon;
+    if (!symbolAllowed(it.bottomIcon)) it.bottomIcon = tpl.bottomIcon;
+    if (inkOk(tpl.ink)) it.ink = tpl.ink;
+    else if (!inkOk(it.ink)) it.ink = pickInk();
+    refresh();
+    return;
+  }
+  addStamp();
+}
+
+function addStamp() {
+  if (items.filter(it => it.kind === 'stamp').length >= MAX_STAMPS) return;
+  const tpl = TEMPLATES.find(t => t.id === document.getElementById('tplSelect').value) || TEMPLATES[0];
+  const col = currentCollection();
+  counter++;
+  const lim = limitsFor(side);
+  const spot = zoneCenter(side);
+  const st = {
+    ...tpl, kind: 'stamp', tpl: tpl.id, id: 's' + counter, n: 0,
+    side, x: spot[0], y: spot[1], s: lim.def, r: 0, clock: false,
+    top: '', sub: '', center: '', date: '', small: '', bottom: ''
+  };
+  st.writeMode = 'arc';
+  st.ink = inkOk(tpl.ink) ? tpl.ink : pickInk(col.prefer);
+  if (!inkOk(st.ink)) st.ink = pickInk(null);
+  [st.x, st.y] = clampPos(st, st.x, st.y);
+  items.push(st);
+  renumber();
+  selectedId = st.id;
+  refresh();
+}
+
+function addText() {
+  if (items.filter(it => it.kind === 'text').length >= MAX_TEXTS) return;
+  const stamp = selectedStamp();
+  const text = (stamp && (stamp.center || stamp.top || stamp.sub || stamp.small || stamp.bottom || stamp.date))
+    || (SLOT_WORDS.center[0] || SLOT_WORDS.top[0] || '');
+  if (!text) return;
+  counter++;
+  const lim = limitsFor(side);
+  const spot = zoneCenter(side);
+  const tx = {
+    kind: 'text', id: 't' + counter, n: 0, side, text, mode: writeMode,
+    style: currentCollection().style, x: spot[0] + 16, y: spot[1] + 24,
+    s: Math.min(lim.max, 0.8), r: 0, ink: pickInk()
+  };
+  [tx.x, tx.y] = clampPos(tx, tx.x, tx.y);
+  items.push(tx);
+  renumber();
+  selectedId = tx.id;
+  refresh();
+}
+
+function syncTabs() {
+  document.getElementById('shoulderChk').checked = shouldersOn;
+  document.getElementById('shoulderTab').hidden = !shouldersOn;
+}
+
+function fillSlots() {
+  const col = currentCollection();
+  document.getElementById('pitch').textContent = col.pitch;
+  const stamp = selectedStamp();
+  FIELDS.forEach(key => {
+    const sel = document.getElementById('slot-' + key);
+    if (!sel) return;
+    const words = SLOT_WORDS[key] || [];
+    const current = stamp ? String(stamp[key] || '') : '';
+    sel.innerHTML = `<option value="">— пусто —</option>` + words.map(w =>
+      `<option value="${escapeXml(w)}">${escapeXml(w)}</option>`).join('');
+    sel.value = words.includes(current) ? current : '';
+    sel.disabled = !stamp;
+  });
+  fillIcons(stamp);
+}
+
+function symbolName(id) {
+  const found = SYMBOLS.find(s => s.id === (id || 'none'));
+  return found ? found.name : 'Без значка';
+}
+
+function symbolAllowed(id) {
+  return SYMBOLS.some(s => s.id === id);
+}
+
+function fillIcons(stamp) {
+  [['icon-top', 'topIcon'], ['icon-bottom', 'bottomIcon']].forEach(([selId, key]) => {
+    const sel = document.getElementById(selId);
+    if (!sel) return;
+    const current = stamp ? String(stamp[key] || 'none') : 'none';
+    sel.innerHTML = SYMBOLS.map(s => `<option value="${s.id}">${escapeXml(s.name)}</option>`).join('');
+    sel.value = symbolAllowed(current) ? current : 'none';
+    sel.disabled = !stamp;
+  });
+}
+
+function renderGallery() {
+  const box = document.getElementById('stampGallery');
+  const current = document.getElementById('tplSelect').value || TEMPLATES[0].id;
+  box.innerHTML = TEMPLATES.map(tpl => {
+    const ink = pickInk();
+    const mini = stampInner({ ...tpl, id: 'g-' + tpl.id, clock: false, writeMode: 'arc', top: '', sub: '', center: '', date: '', small: '', bottom: '' }, ink);
+    return `<button type="button" data-tpl="${tpl.id}" class="${tpl.id === current ? 'on' : ''}" title="${escapeXml(tpl.name)}"><svg viewBox="-160 -160 320 320" xmlns="http://www.w3.org/2000/svg">${mini}</svg></button>`;
+  }).join('');
+  box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => applyShape(b.dataset.tpl)));
+}
+
+function init() {
+  const colSel = document.getElementById('colSelect');
+  colSel.innerHTML = COLLECTIONS.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  colSel.value = collectionId;
+  colSel.addEventListener('change', e => {
+    collectionId = e.target.value;
+    const style = currentCollection().style;
+    items.forEach(it => { if (it.kind === 'stamp') it.style = style; });
+    refresh();
+  });
+  fillSlots();
+  [['icon-top', 'topIcon'], ['icon-bottom', 'bottomIcon']].forEach(([selId, key]) => {
+    document.getElementById(selId).addEventListener('change', e => {
+      const stamp = selectedStamp();
+      if (!stamp) return;
+      stamp[key] = symbolAllowed(e.target.value) ? e.target.value : 'none';
+      stamp.clock = false;
+      selectedId = stamp.id;
+      refresh();
+    });
+  });
+  FIELDS.forEach(key => {
+    const sel = document.getElementById('slot-' + key);
+    sel.addEventListener('change', () => {
+      const stamp = selectedStamp();
+      if (!stamp) return;
+      const words = SLOT_WORDS[key] || [];
+      stamp[key] = words.includes(sel.value) ? sel.value : '';
+      selectedId = stamp.id;
+      refresh();
+    });
+  });
+  document.getElementById('writeMode').addEventListener('change', e => {
+    writeMode = e.target.value;
+    items.forEach(it => { it.writeMode = writeMode; if (it.kind === 'text') it.mode = writeMode; });
+    refresh();
+  });
+
+  document.getElementById('tplSelect').innerHTML = TEMPLATES.map(t =>
+    `<option value="${t.id}">${t.name}</option>`).join('');
+  document.getElementById('addBtn').addEventListener('click', addStamp);
+  document.getElementById('addTextBtn').addEventListener('click', addText);
+  document.getElementById('downloadBtn').addEventListener('click', downloadPng);
+
+  const shirtSel = document.getElementById('shirtColor');
+  shirtSel.innerHTML = PRODUCTS.map(s => `<option value="${s.hex}">${s.name}</option>`).join('');
+  shirtSel.addEventListener('change', e => {
+    product = e.target.value;
+    items.forEach(it => { if (!inkOk(it.ink)) it.ink = pickInk(); });
+    refresh();
+  });
+
+  document.getElementById('shoulderChk').addEventListener('change', e => {
+    shouldersOn = e.target.checked;
+    if (!shouldersOn && side === 'shoulders') side = 'front';
+    syncTabs();
+    refresh();
+  });
+  document.querySelectorAll('#sideTabs button').forEach(b => b.addEventListener('click', () => {
+    side = b.dataset.side;
+    refresh();
+  }));
+
+  let drag = null, resizing = false, rotating = false;
+  const svgPoint = e => {
+    const pt = stage.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(stage.getScreenCTM().inverse());
+  };
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.classList.contains('handle')) { resizing = true; stage.setPointerCapture(e.pointerId); return; }
+    if (e.target.classList.contains('rot')) { rotating = true; stage.setPointerCapture(e.pointerId); return; }
+    const g = e.target.closest('.item');
+    if (!g) return;
+    selectedId = g.dataset.id;
+    const it = items.find(s => s.id === selectedId);
+    const p = svgPoint(e);
+    drag = { dx: it.x - p.x, dy: it.y - p.y };
+    stage.setPointerCapture(e.pointerId);
+    refresh();
+  });
+
+  stage.addEventListener('pointermove', e => {
+    const it = items.find(s => s.id === selectedId);
+    if (!it) return;
+    if (rotating) {
+      const p = svgPoint(e);
+      let r = Math.round(Math.atan2(p.y - it.y, p.x - it.x) * 180 / Math.PI + 90);
+      if (r > 180) r -= 360;
+      if (r < -180) r += 360;
+      it.r = r;
+      renderStage();
+      return;
+    }
+    if (resizing) {
+      const p = svgPoint(e);
+      const dist = Math.hypot(p.x - it.x, p.y - it.y);
+      const lim = limitsFor(it.side);
+      it.s = Math.min(lim.max, Math.max(lim.min, Math.round(dist / 150 * 50) / 50));
+      [it.x, it.y] = clampPos(it, it.x, it.y);
+      renderStage();
+      return;
+    }
+    if (!drag) return;
+    const p = svgPoint(e);
+    [it.x, it.y] = clampPos(it, p.x + drag.dx, p.y + drag.dy);
+    renderStage();
+  });
+
+  stage.addEventListener('pointerup', () => {
+    if (resizing || rotating || drag) { resizing = false; rotating = false; drag = null; refresh(); }
+  });
+
+  stage.addEventListener('wheel', e => {
+    const g = e.target.closest('.item');
+    if (!g) return;
+    e.preventDefault();
+    selectedId = g.dataset.id;
+    const it = items.find(s => s.id === selectedId);
+    const lim = limitsFor(it.side);
+    it.s = Math.min(lim.max, Math.max(lim.min, +(it.s - Math.sign(e.deltaY) * 0.02).toFixed(2)));
+    [it.x, it.y] = clampPos(it, it.x, it.y);
+    refresh();
+  }, { passive: false });
+
+  addStamp();
+}
+
+function downloadPng() {
+  if (allErrors().length) return;
+  const zone = ZONES[side];
+  const pad = 12;
+  const here = items.filter(it => it.side === side);
+  if (!here.length) return;
+  const body = here.map(it => {
+    const graphic = it.kind === 'text' ? textInner(it, it.ink) : stampInner(it, it.ink, true);
+    return `<g transform="translate(${it.x - zone.x + pad} ${it.y - zone.y + pad}) rotate(${it.r}) scale(${it.s})">${graphic}</g>`;
+  }).join('');
+  const w = zone.w + pad * 2, h = zone.h + pad * 2;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    const outW = 3600;
+    const outH = Math.round(h * (outW / w));
+    canvas.width = outW; canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `print-${side}.png`;
+      a.click();
+    }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+init();
+</script>
+</body>
+</html>
