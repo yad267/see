@@ -198,7 +198,7 @@ const SLOT_WORDS = {
 };
 
 const TEMPLATES = [
-  { id: 'travel-blue', name: 'Путешествия · синий (1 срез)', shape: 'cut1', ink: '#2a2d6a', topIcon: 'plane', bottomIcon: 'none', style: 'stamp', layout: 'souvenir', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
+  { id: 'travel-blue', name: 'Путешествия · синий (1 срез)', shape: 'cut1', ink: '#1f3a7a', topIcon: 'plane', bottomIcon: 'none', style: 'stamp', layout: 'souvenir', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
   { id: 'travel-red', name: 'Путешествия · красный (6 сторон)', shape: 'hex', ink: '#b3202a', topIcon: 'none', bottomIcon: 'clock', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
   { id: 'travel-green', name: 'Путешествия · зелёный (4 среза)', shape: 'cut4', ink: '#1f6b3a', topIcon: 'crown', bottomIcon: 'none', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
   { id: 'detox-green', name: 'Детокс · зелёный (4 среза)', shape: 'cut4', ink: '#1f6b3a', topIcon: 'none', bottomIcon: 'chat', style: 'stamp', top: '', sub: '', center: '', date: '', small: '', bottom: '' },
@@ -880,7 +880,7 @@ function applyShape(tplId) {
     if (!symbolAllowed(it.topIcon)) it.topIcon = tpl.topIcon;
     if (!symbolAllowed(it.bottomIcon)) it.bottomIcon = tpl.bottomIcon;
     if (inkOk(tpl.ink)) it.ink = tpl.ink;
-    else if (!inkOk(it.ink)) it.ink = pickInk();
+    else it.ink = pickInk();
     refresh();
     return;
   }
